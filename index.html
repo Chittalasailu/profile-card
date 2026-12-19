@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sailu Chittala | Software Engineer</title>
+  <script>
+    // Set the theme before CSS and content are painted. Dark is the default.
+    let savedTheme;
+    try { savedTheme = localStorage.getItem('theme'); } catch (_) {}
+    document.documentElement.dataset.theme =
+      savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : 'dark';
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    /* Theme tokens */
+    :root {
+      color-scheme: light;
+      --paper:#ffffff; --surface:#ffffff; --sunken:#fdeef4;
+      --ink:#0a0a0a; --ink-2:#333333; --ink-3:#555555;
+      --rule:#f4cfdf; --rule-strong:#e8a0c0;
+      --accent:#d6197a; --accent-strong:#a80f5c; --accent-soft:#fde4ef; --on-accent:#ffffff;
+      --shadow-card:0 1px 2px rgba(0,0,0,.04), 0 22px 44px -34px rgba(0,0,0,.36);
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --paper:#000000; --surface:#0d0d0d; --sunken:#1a1a1a;
+      --ink:#ffffff; --ink-2:#d9d9d9; --ink-3:#a6a6a6;
+      --rule:#2a2a2a; --rule-strong:#4a4a4a;
+      --accent:#ff4fa3; --accent-strong:#ff8cc4; --accent-soft:#2a0f1c; --on-accent:#000000;
+      --shadow-card:0 1px 2px rgba(0,0,0,.3), 0 22px 44px -32px rgba(0,0,0,.85);
+    }
+    /* Global layout and controls */
+    * { box-sizing:border-box; }
+    html { background:var(--paper); }
+    body {
+      margin:0; min-height:100vh; color:var(--ink); background:var(--paper);
+      font:1rem/1.6 "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+      transition:background-color .25s, color .25s;
+    }
+    button, a { font:inherit; }
+    button { cursor:pointer; }
+    a { color:inherit; }
+    :focus-visible { outline:3px solid var(--accent-strong); outline-offset:3px; }
+    h1, h2, h3, p { margin:0; }
+    .mono, .chip, .level, .eyebrow, .button, .brand, footer {
+      font-family:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+    }
+    #constellation { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+    .page { position:relative; z-index:1; width:min(100% - 2rem, 1120px); margin:auto; }
+    .topbar {
+      display:flex; align-items:center; justify-content:space-between; gap:.75rem;
+      padding:1rem 0; border-bottom:1px solid var(--rule); flex-wrap:wrap;
+    }
+    .brand { display:inline-flex; align-items:center; gap:.6rem; font-weight:600; font-size:.9rem; }
+    .monogram {
+      display:grid; place-items:center; width:38px; height:38px; flex-shrink:0;
+      background:var(--accent-soft); color:var(--accent-strong);
+      border:1px solid var(--rule-strong); border-radius:7px;
+    }
+    .actions { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; }
+    .button, .chip {
+      display:inline-flex; align-items:center; justify-content:center; gap:.45rem;
+      min-height:40px; padding:.5rem .8rem; border:1px solid var(--rule-strong);
+      border-radius:7px; background:var(--surface); color:var(--ink); text-decoration:none;
+      font-size:.8rem; font-weight:500; line-height:1.4;
+      transition:background-color .2s, border-color .2s, transform .2s;
+    }
+    .button:hover, .chip:hover { border-color:var(--accent-strong); background:var(--accent-soft); }
+    .primary { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:600; }
+    .primary:hover { background:var(--accent-strong); color:var(--paper); border-color:var(--accent-strong); }
+    :root[data-theme="dark"] .primary:hover { color:var(--on-accent); }
+    .round { border-radius:50%; width:40px; padding:0; }
+    svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+    /* Profile hero */
+    .hero {
+      display:grid; grid-template-areas:"photo" "intro"; gap:1.6rem;
+      align-items:center; padding:2.5rem 0 2rem;
+      position:relative; isolation:isolate;
+    }
+    .hero::before {
+      content:""; position:absolute; z-index:-1; inset:0; pointer-events:none;
+      background:radial-gradient(ellipse at 70% 42%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 68%);
+    }
+    .intro { grid-area:intro; min-width:0; }
+    .eyebrow { color:var(--ink-3); font-size:.75rem; font-weight:500; letter-spacing:.025em; }
+    h1 {
+      font-size:clamp(2.7rem, 7.5vw, 6.2rem); font-weight:800; line-height:1.02;
+      letter-spacing:-.065em; margin:.45rem 0; overflow-wrap:anywhere;
+    }
+    .role { color:var(--accent-strong); font-size:clamp(1.1rem, 2.4vw, 1.6rem); font-weight:700; line-height:1.3; }
+    .bio { color:var(--ink-2); margin:1rem 0 1.3rem; max-width:65ch; }
+    .photo-wrap {
+      grid-area:photo; position:relative; width:min(68vw, 300px); aspect-ratio:1;
+      margin:auto; filter:drop-shadow(0 0 18px var(--accent-soft));
+    }
+    .photo {
+      position:relative; width:100%; height:100%; overflow:hidden;
+      display:grid; place-items:center; background:var(--accent-soft);
+      border:1px solid var(--rule); border-radius:50% 49% 42% 58% / 57% 43% 57% 43%;
+      box-shadow:0 0 0 7px var(--accent-soft), 0 0 0 8px var(--rule-strong),
+        0 0 24px color-mix(in srgb, var(--accent) 25%, transparent);
+      animation:morph 12s ease-in-out infinite alternate;
+      transition:box-shadow .25s, border-color .25s;
+    }
+    .photo-wrap:hover .photo, .photo-wrap:focus-within .photo {
+      border-color:var(--accent);
+      box-shadow:0 0 0 7px var(--accent-soft), 0 0 0 8px var(--accent), 0 0 32px var(--accent-soft);
+    }
+    .photo img { position:absolute; width:100%; height:100%; object-fit:cover; }
+    .initials { color:var(--accent-strong); font-size:clamp(3rem, 9vw, 6rem); font-weight:800; }
+    [hidden] { display:none !important; }
+    @keyframes morph {
+      0% { border-radius:50% 49% 42% 58% / 57% 43% 57% 43%; }
+      50% { border-radius:43% 57% 56% 44% / 48% 56% 44% 52%; }
+      100% { border-radius:56% 44% 48% 52% / 43% 50% 50% 57%; }
+    }
+    /* Skills and project filters */
+    .section { border-top:1px solid var(--rule); padding:1.5rem 0; }
+    h2 { font-size:clamp(1.5rem, 3vw, 2.15rem); font-weight:750; letter-spacing:-.04em; margin-bottom:1rem; }
+    .section h2::after {
+      content:""; display:block; width:56px; height:3px; margin-top:.3rem;
+      border-radius:3px; background:linear-gradient(90deg,var(--accent),var(--rule));
+    }
+    .experience-card {
+      padding:1.1rem; border:1px solid var(--rule); border-radius:12px;
+      background:var(--surface); box-shadow:var(--shadow-card); color:var(--ink-2);
+    }
+    .experience-card h3 { color:var(--ink); margin-bottom:.35rem; }
+    .skill-grid, .project-grid { display:grid; gap:1rem; }
+    .skill-group, .project {
+      min-width:0; padding:1.1rem; border:1px solid var(--rule);
+      border-radius:12px; background:var(--surface); box-shadow:var(--shadow-card);
+    }
+    .chip { border-color:var(--rule); border-radius:5px; min-height:34px; font-size:.76rem; padding:.35rem .6rem; max-width:100%; overflow-wrap:anywhere; }
+    .chip[aria-pressed="true"] { border-color:var(--accent-strong); background:var(--accent-soft); color:var(--accent-strong); }
+    .tech, .level, .project-description { color:var(--ink-3); font-size:.85rem; }
+    .tech { margin:.45rem 0; }
+    .level { margin:.5rem 0 .2rem; }
+    .meter { height:5px; background:var(--sunken); border-radius:8px; overflow:hidden; }
+    .meter span { display:block; height:100%; background:var(--accent); border-radius:inherit; }
+    .filters { display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:1rem; }
+    .project { display:flex; flex-direction:column; gap:.65rem; animation:fade-up .25s ease; transition:transform .2s, border-color .2s; }
+    .project:hover, .project:focus-within {
+      border-color:var(--accent); transform:translateY(-3px);
+      box-shadow:var(--shadow-card), 0 0 18px color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+    h3 { font-size:1.15rem; line-height:1.3; overflow-wrap:anywhere; }
+    .project-description { overflow-wrap:anywhere; }
+    .project-summary { color:var(--ink-2); font-size:.95rem; overflow-wrap:anywhere; }
+    .tags { display:flex; flex-wrap:wrap; gap:.35rem; }
+    .tag {
+      border:1px solid var(--rule); border-radius:5px; background:var(--sunken);
+      color:var(--ink-2); padding:.15rem .4rem; font-size:.72rem; overflow-wrap:anywhere;
+    }
+    .hint { color:var(--ink-3); margin:-.4rem 0 1rem; font-size:.9rem; }
+    .project .button { align-self:flex-start; margin-top:auto; }
+    footer { color:var(--ink-3); border-top:1px solid var(--rule); padding:1.2rem 0 2rem; font-size:.75rem; }
+    .toast {
+      position:fixed; z-index:3; bottom:1rem; left:50%; transform:translateX(-50%);
+      max-width:calc(100% - 2rem); padding:.65rem 1rem; border-radius:8px;
+      background:var(--ink); color:var(--paper); box-shadow:var(--shadow-card); text-align:center;
+    }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    .enter { animation:fade-up .5s ease both; }
+    @keyframes fade-up { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+    @media (min-width:720px) {
+      .page { width:min(100% - 4rem, 1120px); }
+      .hero { grid-template-areas:"intro photo"; grid-template-columns:minmax(0, 1.7fr) minmax(0, 1fr); gap:2.5rem; padding:4rem 0; }
+      .photo-wrap { width:min(100%, 330px); }
+      .skill-grid, .project-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    }
+    @media (max-width:379px) {
+      .brand-name { display:none; }
+      .topbar { flex-wrap:nowrap; gap:.4rem; }
+      .topbar .actions { flex-wrap:nowrap; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+      .photo, .enter, .project { animation:none !important; }
+      .project:hover, .button:hover, .chip:hover { transform:none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="constellation" aria-hidden="true"></canvas>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand"><span class="monogram" aria-label="SC">SC</span> <span class="brand-name">Sailu Chittala</span></div>
+      <div class="actions">
+        <button class="button round" id="theme" type="button" aria-label="Switch theme"><svg aria-hidden="true" viewBox="0 0 24 24"><path id="theme-path" d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z"/></svg></button>
+        <a class="button primary" href="https://chittalasailu.github.io/assets/Sailu_Chittala_Resume.pdf" target="_blank" rel="noopener noreferrer">Resume ↗</a>
+      </div>
+    </header>
+    <main>
+      <section class="hero enter" aria-labelledby="name">
+        <div class="intro">
+          <p class="eyebrow">B.Tech Computer Science &amp; Engineering · VIT-AP University · 2027</p>
+          <h1 id="name">Sailu Chittala</h1>
+          <p class="role">Software Engineer · Backend, AI &amp; Data</p>
+          <p class="bio">AI Software Development Intern at FOSSEE, IIT Bombay, where I integrated a local AI assistant with RAG-based documentation lookup into eSim. I build full-stack apps with React, FastAPI and PostgreSQL, plus PySpark data pipelines.</p>
+          <div class="actions">
+            <a class="button" href="https://github.com/ChittalaSailu" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a class="button" href="https://linkedin.com/in/chittalasailu" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+            <a class="button" href="https://chittalasailu.github.io/" target="_blank" rel="noopener noreferrer">Portfolio ↗</a>
+            <button class="button primary" id="copy" type="button">Copy Email</button>
+          </div>
+        </div>
+        <div class="photo-wrap">
+          <div class="photo">
+            <span class="initials" id="initials" aria-hidden="true">SC</span>
+            <img id="portrait" src="https://chittalasailu.github.io/assets/img/sailu-chittala.webp" alt="Portrait of Sailu Chittala">
+          </div>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="experience-title">
+        <h2 id="experience-title">Experience</h2>
+        <article class="experience-card">
+          <h3>AI Software Development Intern · FOSSEE, IIT Bombay</h3>
+          <p class="mono level">Sep 2026 – Present</p>
+          <p>Integrated a local AI assistant (Ollama, Qwen 2.5 3B) with RAG documentation lookup into eSim.</p>
+        </article>
+      </section>
+      <section class="section" aria-labelledby="skills-title">
+        <h2 id="skills-title">Technical skills</h2>
+        <p class="hint">Tip: click a skill to filter the projects below.</p>
+        <div class="skill-grid">
+          <div class="skill-group">
+            <button type="button" class="chip filter" data-filter="ML" aria-pressed="false">Python &amp; Machine Learning</button>
+            <p class="tech mono">Scikit-learn, RAG, Ollama</p>
+            <p class="level">Advanced</p>
+            <div class="meter" aria-hidden="true"><span style="width:100%"></span></div>
+          </div>
+          <div class="skill-group">
+            <button type="button" class="chip filter" data-filter="Web" aria-pressed="false">Full-Stack Development</button>
+            <p class="tech mono">React, FastAPI, PostgreSQL</p>
+            <p class="level">Intermediate</p>
+            <div class="meter" aria-hidden="true"><span style="width:66.67%"></span></div>
+          </div>
+          <div class="skill-group">
+            <button type="button" class="chip filter" data-filter="Data" aria-pressed="false">Data Engineering</button>
+            <p class="tech mono">SQL, PySpark, Databricks</p>
+            <p class="level">Intermediate</p>
+            <div class="meter" aria-hidden="true"><span style="width:66.67%"></span></div>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="projects" aria-labelledby="projects-title">
+        <h2 id="projects-title">Featured Projects</h2>
+        <div class="filters" role="group" aria-label="Filter projects by skill">
+          <button type="button" class="chip filter" data-filter="All" aria-pressed="true">All</button>
+          <button type="button" class="chip filter" data-filter="React" aria-pressed="false">React</button>
+          <button type="button" class="chip filter" data-filter="FastAPI" aria-pressed="false">FastAPI</button>
+          <button type="button" class="chip filter" data-filter="PySpark" aria-pressed="false">PySpark</button>
+          <button type="button" class="chip filter" data-filter="Databricks" aria-pressed="false">Databricks</button>
+          <button type="button" class="chip filter" data-filter="Scikit-learn" aria-pressed="false">Scikit-learn</button>
+        </div>
+        <div class="project-grid">
+          <article class="project" data-skills="Web React FastAPI PostgreSQL Gemini">
+            <h3>AI Resume Analyzer</h3>
+            <p class="project-summary">Parses PDF/DOCX resumes and uses the Gemini API to return an ATS score, skills and suggestions. JWT auth, 22 pytest tests, deployed on Render + Vercel.</p>
+            <div class="tags mono" aria-label="Technologies"><span class="tag">React</span><span class="tag">FastAPI</span><span class="tag">PostgreSQL</span><span class="tag">Gemini API</span></div>
+            <a class="button" href="https://github.com/ChittalaSailu/AI-Resume-Analyzer" target="_blank" rel="noopener noreferrer">View project ↗</a>
+          </article>
+          <article class="project" data-skills="Data ML PySpark Databricks Delta-Lake Scikit-learn">
+            <h3>AI-Powered Data Analytics Platform</h3>
+            <p class="project-summary">Config-driven PySpark ETL on Databricks over 50,000 transactions, with 11 Spark SQL analytics queries and RFM customer segmentation.</p>
+            <div class="tags mono" aria-label="Technologies"><span class="tag">PySpark</span><span class="tag">Databricks</span><span class="tag">Delta Lake</span><span class="tag">Scikit-learn</span></div>
+            <a class="button" href="https://github.com/ChittalaSailu/AI-Powered-Data-Analytics-Platform" target="_blank" rel="noopener noreferrer">View project ↗</a>
+          </article>
+          <article class="project" data-skills="Web React FastAPI PostgreSQL Chart.js">
+            <h3>SmartExpenseTracker</h3>
+            <p class="project-summary">Full-stack expense tracker with 6 REST endpoints, Chart.js spending charts, search, filters and PDF export.</p>
+            <div class="tags mono" aria-label="Technologies"><span class="tag">React</span><span class="tag">FastAPI</span><span class="tag">PostgreSQL</span><span class="tag">Chart.js</span></div>
+            <a class="button" href="https://github.com/ChittalaSailu/SmartExpenseTracker" target="_blank" rel="noopener noreferrer">View project ↗</a>
+          </article>
+        </div>
+        <p id="filter-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+      </section>
+    </main>
+    <footer>© <span id="year"></span> Sailu Chittala</footer>
+  </div>
+  <div id="toast" class="toast" aria-hidden="true" hidden></div>
+  <div id="copy-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <script>
+    // Theme and portrait fallback
+    const root = document.documentElement;
+    const theme = document.getElementById('theme');
+    const sun = 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0';
+    const moon = 'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z';
+    function updateTheme() {
+      const dark = root.dataset.theme === 'dark';
+      theme.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      document.getElementById('theme-path').setAttribute('d', dark ? sun : moon);
+    }
+    updateTheme();
+    theme.addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('theme', root.dataset.theme); } catch (_) {}
+      updateTheme();
+      drawFrame(0);
+    });
+    const portrait = document.getElementById('portrait');
+    function portraitFailed() { portrait.hidden = true; }
+    portrait.addEventListener('error', portraitFailed);
+    if (portrait.complete && !portrait.naturalWidth) portraitFailed();
+
+    // Native buttons support Tab, Enter and Space. Toggle the active filter off.
+    const filters = [...document.querySelectorAll('.filter')];
+    const projects = [...document.querySelectorAll('.project')];
+    let activeFilter = 'All';
+    filters.forEach(button => button.addEventListener('click', () => {
+      const value = button.dataset.filter;
+      activeFilter = value === activeFilter ? 'All' : value;
+      filters.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === activeFilter)));
+      let count = 0;
+      projects.forEach(project => {
+        const show = activeFilter === 'All' || project.dataset.skills.split(' ').includes(activeFilter);
+        project.hidden = !show;
+        if (show) {
+          count++;
+          project.style.animation = 'none';
+          void project.offsetWidth;
+          project.style.animation = '';
+        }
+      });
+      document.getElementById('filter-status').textContent =
+        (activeFilter === 'All' ? 'All skills' : activeFilter) + ': ' + count + ' projects shown';
+      if (button.closest('.skill-group') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.getElementById('projects').scrollIntoView({behavior:'smooth', block:'start'});
+      }
+    }));
+
+    // Clipboard API with a local-file fallback and persistent live region
+    const email = 'chittalasailu02@gmail.com';
+    const toast = document.getElementById('toast');
+    let toastTimer;
+    function notify(message) {
+      toast.textContent = message;
+      toast.hidden = false;
+      const status = document.getElementById('copy-status');
+      status.textContent = '';
+      requestAnimationFrame(() => { status.textContent = message; });
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.hidden = true; }, 2200);
+    }
+    function fallbackCopy() {
+      const field = document.createElement('textarea');
+      field.value = email;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      field.select();
+      field.setSelectionRange(0, field.value.length);
+      let copied = false;
+      try { copied = document.execCommand('copy'); }
+      finally { field.remove(); document.getElementById('copy').focus(); }
+      if (!copied) throw new Error('Copy unavailable');
+    }
+    document.getElementById('copy').addEventListener('click', async () => {
+      try {
+        if (!window.isSecureContext || !navigator.clipboard?.writeText) throw new Error('Use fallback');
+        await navigator.clipboard.writeText(email);
+        notify('Email copied!');
+      } catch (_) {
+        try { fallbackCopy(); notify('Email copied!'); }
+        catch (_) { notify('Could not copy: ' + email); }
+      }
+    });
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Canvas constellation. Cap pixel density and particle count for mobile.
+    const canvas = document.getElementById('constellation');
+    const ctx = canvas.getContext('2d');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let width = 0, height = 0, particles = [], cubes = [], frame = 0, last = 0, clock = 0;
+    function resizeCanvas() {
+      width = innerWidth;
+      height = innerHeight;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = width < 720 ? 22 : Math.min(75, Math.floor(width / 20));
+      particles = Array.from({length:count}, () => ({
+        x:Math.random()*width, y:Math.random()*height,
+        vx:(Math.random()-.5)*.24, vy:(Math.random()-.5)*.24
+      }));
+      const cubeCount = width < 720 ? 2 : 6;
+      cubes = Array.from({length:cubeCount}, (_, i) => ({
+        x:width*(i+1)/(cubeCount+1), y:height*(i%2 ? .78 : .22),
+        size:55+Math.random()*60, phase:Math.random()*6
+      }));
+      drawFrame(0);
+    }
+    const vertices = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+    const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+    function drawFrame(dt) {
+      if (!ctx || !width) return;
+      clock += dt;
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = getComputedStyle(root).getPropertyValue('--accent').trim();
+      ctx.strokeStyle = ctx.fillStyle;
+      for (const p of particles) {
+        p.x = (p.x+p.vx*dt+width)%width;
+        p.y = (p.y+p.vy*dt+height)%height;
+        ctx.globalAlpha = .28;
+        ctx.beginPath(); ctx.arc(p.x,p.y,1.5,0,Math.PI*2); ctx.fill();
+      }
+      for (let i=0;i<particles.length;i++) for (let j=i+1;j<particles.length;j++) {
+        const a=particles[i], b=particles[j], distance=Math.hypot(a.x-b.x,a.y-b.y);
+        if (distance < 115) {
+          ctx.globalAlpha = .18*(1-distance/115);
+          ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = root.dataset.theme === 'dark' ? .25 : .18;
+      for (const c of cubes) {
+        const t=clock*.0007+c.phase, s=Math.sin(t), co=Math.cos(t);
+        const points=vertices.map(([x,y,z]) => {
+          const rx=x*co-z*s, rz=x*s+z*co;
+          const ry=y*co-rz*s, depth=y*s+rz*co;
+          const scale=c.size/(2.7+depth*.4);
+          return [c.x+rx*scale, c.y+ry*scale];
+        });
+        ctx.beginPath();
+        for (const [a,b] of edges) { ctx.moveTo(...points[a]); ctx.lineTo(...points[b]); }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    function animate(now) {
+      if (document.hidden || motion.matches) { frame=0; last=0; return; }
+      const dt = last ? Math.min((now-last)/16.67, 3) : 0;
+      last = now;
+      drawFrame(dt);
+      frame = requestAnimationFrame(animate);
+    }
+    function syncMotion() {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0; last = 0;
+      drawFrame(0);
+      if (!document.hidden && !motion.matches) frame=requestAnimationFrame(animate);
+    }
+    addEventListener('resize', resizeCanvas);
+    document.addEventListener('visibilitychange', syncMotion);
+    motion.addEventListener('change', syncMotion);
+    resizeCanvas();
+    syncMotion();
+  </script>
+</body>
+</html>
