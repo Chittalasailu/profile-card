@@ -10,6 +10,9 @@
     try { savedTheme = localStorage.getItem('theme'); } catch (_) {}
     document.documentElement.dataset.theme =
       savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : 'dark';
+    let savedAccent;
+    try { savedAccent = localStorage.getItem('accent'); } catch (_) {}
+    document.documentElement.dataset.accent = ['pink','violet','cyan'].includes(savedAccent) ? savedAccent : 'pink';
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -286,6 +289,79 @@
       .marquee-track span[aria-hidden] { display:none; }
       .marquee-control { display:none; }
     }
+    /* Accent palettes maintain readable text on both theme surfaces. */
+    :root[data-accent="violet"] {
+      --accent:#6d28d9; --accent-strong:#5420aa; --accent-soft:#f0e8ff; --on-accent:#fff;
+      --rule:#e1d3f7; --rule-strong:#ba9ae8; --sunken:#f5efff;
+    }
+    :root[data-accent="cyan"] {
+      --accent:#00758a; --accent-strong:#005c70; --accent-soft:#dff7fb; --on-accent:#fff;
+      --rule:#c7eaf0; --rule-strong:#81c9d6; --sunken:#e9f8fa;
+    }
+    :root[data-theme="dark"][data-accent="violet"] {
+      --accent:#a78bfa; --accent-strong:#c4b5fd; --accent-soft:#241638; --on-accent:#000;
+      --rule:#34274a; --rule-strong:#584570; --sunken:#1d1728;
+    }
+    :root[data-theme="dark"][data-accent="cyan"] {
+      --accent:#06b6d4; --accent-strong:#67e8f9; --accent-soft:#092a32; --on-accent:#000;
+      --rule:#1d3940; --rule-strong:#365961; --sunken:#102329;
+    }
+    .primary, :root:not([data-theme="dark"]) .primary, :root[data-theme="dark"] .primary {
+      background:linear-gradient(115deg,var(--accent),var(--accent-strong)); color:var(--on-accent);
+    }
+    :root:not([data-theme="dark"]) .primary { background:linear-gradient(115deg,var(--accent),var(--accent)); }
+    .accent-picker { display:flex; align-items:center; gap:6px; margin-left:auto; }
+    .accent-picker button { width:26px; height:26px; padding:0; border:2px solid var(--rule-strong); border-radius:50%; }
+    .accent-picker button[data-colour="pink"] { background:#ff4fa3; }
+    .accent-picker button[data-colour="violet"] { background:#8b5cf6; }
+    .accent-picker button[data-colour="cyan"] { background:#06b6d4; }
+    .accent-picker button[aria-pressed="true"] { outline:2px solid var(--ink); outline-offset:2px; }
+    .palette-trigger { font-family:"IBM Plex Mono",monospace; }
+    .hero-shader { display:none; position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
+    .shader-ready .hero-shader { display:block; }
+    .shader-ready .aurora { display:none; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation:none; mix-blend-mode:normal; }
+    ::view-transition-new(root) { z-index:2; }
+    ::view-transition-old(root) { z-index:1; }
+    .overlay-dialog {
+      width:min(92vw, 560px); max-height:85vh; overflow:auto; padding:1.5rem;
+      border:1px solid var(--rule-strong); border-radius:16px; background:var(--surface);
+      color:var(--ink); box-shadow:var(--shadow-card);
+    }
+    .overlay-dialog::backdrop { background:#0009; }
+    .overlay-dialog input, .terminal-form input {
+      min-width:0; width:100%; border:1px solid var(--rule-strong); border-radius:8px;
+      background:var(--sunken); color:var(--ink); padding:.7rem; font:inherit;
+    }
+    .palette-results { display:grid; gap:.35rem; margin:.8rem 0; }
+    .palette-results button { text-align:left; justify-content:flex-start; }
+    .palette-results button[aria-current="true"] { border-color:var(--accent-strong); background:var(--accent-soft); }
+    .shortcut-list { display:grid; grid-template-columns:auto 1fr; gap:.5rem 1rem; }
+    .shortcut-list dt { font-family:"IBM Plex Mono",monospace; color:var(--accent-strong); }
+    .shortcut-list dd { margin:0; }
+    .terminal-window { padding:1rem; font-family:"IBM Plex Mono",ui-monospace,monospace; overflow-wrap:anywhere; }
+    .terminal-bar { display:flex; gap:1rem; align-items:center; padding-bottom:.7rem; border-bottom:1px solid var(--rule); color:var(--ink-3); }
+    .terminal-dots { color:var(--accent-strong); font-size:.75rem; white-space:nowrap; }
+    .terminal-output { white-space:pre-wrap; max-height:320px; overflow:auto; font-size:.9rem; padding:.75rem 0; }
+    .terminal-form { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+    .terminal-form label { color:var(--accent-strong); }
+    .terminal-form input { flex:1 1 120px; }
+    .github-panel { padding:1.5rem; overflow-wrap:anywhere; }
+    .github-metrics, .language-legend { display:flex; flex-wrap:wrap; gap:.6rem 1rem; }
+    .repo-list { display:grid; gap:.7rem; list-style:none; padding:0; }
+    .repo-list li { border-top:1px solid var(--rule); padding-top:.7rem; }
+    .repo-list a { color:var(--accent-strong); font-weight:650; }
+    .language-bar { display:flex; height:10px; overflow:hidden; border-radius:8px; margin:.6rem 0; }
+    .language-legend { font-size:.8rem; color:var(--ink-2); }
+    .skeleton { height:70px; border-radius:8px; background:var(--sunken); animation:pulse 1.5s ease infinite; }
+    @media (max-width:600px) {
+      .topbar { flex-wrap:wrap; }
+      .topbar .actions { flex-wrap:nowrap; }
+      .palette-trigger { padding:0 10px; }
+      .accent-picker { order:3; width:100%; margin:0; padding:.25rem 0; }
+      .overlay-dialog { width:100%; max-width:none; padding:1rem; }
+      .github-panel { padding:1rem; }
+    }
   </style>
 </head>
 <body>
@@ -316,7 +392,13 @@
   <div class="page">
     <header class="topbar">
       <div class="brand"><span class="monogram" aria-label="SC">SC</span> <span class="brand-name">Sailu Chittala</span></div>
+      <div class="accent-picker" role="group" aria-label="Accent colour">
+        <button type="button" data-colour="pink" aria-label="Pink accent" aria-pressed="true"></button>
+        <button type="button" data-colour="violet" aria-label="Violet accent" aria-pressed="false"></button>
+        <button type="button" data-colour="cyan" aria-label="Cyan accent" aria-pressed="false"></button>
+      </div>
       <div class="actions">
+        <button class="button palette-trigger" id="palette-trigger" type="button" aria-label="Open command palette" aria-haspopup="dialog">⌘K</button>
         <button class="button round" id="theme" type="button" aria-label="Switch theme"><svg aria-hidden="true" viewBox="0 0 24 24"><path id="theme-path" d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z"/></svg></button>
         <a class="button primary" href="https://chittalasailu.github.io/assets/Sailu_Chittala_Resume.pdf" target="_blank" rel="noopener noreferrer">Resume <svg aria-hidden="true" viewBox="0 0 48 48"><use href="#i-external"/></svg></a>
       </div>
@@ -443,12 +525,46 @@
         </div>
         <p id="filter-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
       </section>
+      <section class="section" id="terminal" aria-labelledby="terminal-title">
+        <h2 id="terminal-title">Interactive terminal</h2>
+        <div class="terminal-window glass">
+          <div class="terminal-bar"><span class="terminal-dots" aria-hidden="true">● ● ●</span> ~/sailu $</div>
+          <div id="terminal-output" class="terminal-output" role="log" aria-live="polite" aria-relevant="additions"></div>
+          <form id="terminal-form" class="terminal-form">
+            <label for="terminal-input">~/sailu $</label>
+            <input id="terminal-input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal command">
+          </form>
+        </div>
+      </section>
+      <section class="section" id="github-live" aria-labelledby="github-title">
+        <h2 id="github-title">Live from GitHub</h2>
+        <div class="glass github-panel" id="github-data" aria-live="polite">
+          <p>Loading GitHub data…</p>
+          <div class="skeleton" aria-hidden="true"></div>
+        </div>
+      </section>
     </main>
     <footer>© <span id="year"></span> Sailu Chittala</footer>
   </div>
   <button id="back-top" class="button primary back-top" type="button" aria-label="Back to top" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-up"/></svg></button>
   <div id="toast" class="toast" aria-hidden="true" hidden></div>
   <div id="copy-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <dialog id="palette" class="overlay-dialog" role="dialog" aria-modal="true" aria-labelledby="palette-title">
+    <h2 id="palette-title">Command palette</h2>
+    <input id="palette-input" type="search" placeholder="Search actions…" aria-label="Search actions" autocomplete="off" aria-controls="palette-results">
+    <div id="palette-results" class="palette-results" role="group" aria-label="Actions"></div>
+    <p id="palette-status" class="sr-only" aria-live="polite"></p>
+    <button class="button" type="button" data-close="palette">Close</button>
+  </dialog>
+  <dialog id="shortcuts-dialog" class="overlay-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcut-heading">
+    <h2 id="shortcut-heading">Keyboard shortcuts</h2>
+    <dl class="shortcut-list">
+      <dt>Ctrl / ⌘ + K</dt><dd>Open command palette</dd>
+      <dt>T</dt><dd>Toggle theme</dd><dt>G then P</dt><dd>Go to projects</dd>
+      <dt>/</dt><dd>Focus terminal</dd><dt>Esc</dt><dd>Close overlay</dd><dt>?</dt><dd>Show shortcuts</dd>
+    </dl>
+    <button class="button" type="button" data-close="shortcuts-dialog">Close</button>
+  </dialog>
   <script>
     // Theme and portrait fallback
     const root = document.documentElement;
@@ -598,7 +714,7 @@
       ctx.globalAlpha = 1;
     }
     function animate(now) {
-      if (document.hidden || motion.matches) { frame=0; last=0; return; }
+      if (document.hidden || motion.matches || window.heroShaderActive) { frame=0; last=0; return; }
       const dt = last ? Math.min((now-last)/16.67, 3) : 0;
       last = now;
       drawFrame(dt);
@@ -608,11 +724,12 @@
       if (frame) cancelAnimationFrame(frame);
       frame = 0; last = 0;
       drawFrame(0);
-      if (!document.hidden && !motion.matches) frame=requestAnimationFrame(animate);
+      if (!document.hidden && !motion.matches && !window.heroShaderActive) frame=requestAnimationFrame(animate);
     }
     addEventListener('resize', resizeCanvas);
     document.addEventListener('visibilitychange', syncMotion);
     motion.addEventListener('change', syncMotion);
+    addEventListener('shader-state', syncMotion);
     resizeCanvas();
     syncMotion();
 
@@ -761,6 +878,472 @@
     document.addEventListener('visibilitychange', syncExtras);
     motion.addEventListener('change', syncExtras);
     syncExtras();
+  </script>
+  <script>
+    // Raw WebGL hero. The CSS aurora remains the fallback.
+    (() => {
+      const hero = document.querySelector('.hero');
+      const surface = document.createElement('canvas');
+      surface.className = 'hero-shader';
+      surface.setAttribute('aria-hidden','true');
+      hero.prepend(surface);
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      let gl, program, uniforms, visible = false, frame = 0, start = 0, ready = false;
+      let mouse = [.5,.5], target = [.5,.5], colours = [];
+      const vertex = 'attribute vec2 p; void main(){gl_Position=vec4(p,0.,1.);}';
+      const fragment = `
+        precision mediump float;
+        uniform vec2 resolution, mouse;
+        uniform float time;
+        uniform vec3 accent, strong, paper;
+        float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+        float noise(vec2 p){
+          vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+          return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
+            mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.)),f.x),f.y);
+        }
+        float fbm(vec2 p){
+          float n=0., a=.5;
+          for(int i=0;i<4;i++){n+=a*noise(p); p=p*2.03+vec2(4.1,1.7); a*=.5;}
+          return n;
+        }
+        void main(){
+          vec2 uv=gl_FragCoord.xy/resolution;
+          vec2 p=uv*vec2(resolution.x/resolution.y,1.)*2.;
+          p+=(mouse-.5)*.25;
+          float t=time*.12;
+          float n=fbm(p+vec2(t,-t*.6));
+          float m=fbm(p*1.3+vec2(n*2.,t*.5));
+          vec3 violet=mix(strong,vec3(.55,.30,.90),.55);
+          vec3 c=mix(mix(accent,violet,smoothstep(.25,.8,m)),strong,n*.45);
+          c=mix(paper,c,.12+.24*smoothstep(.25,.85,n));
+          gl_FragColor=vec4(c,1.);
+        }`;
+      function shader(type, source) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s,source); gl.compileShader(s);
+        if (!gl.getShaderParameter(s,gl.COMPILE_STATUS)) { gl.deleteShader(s); return null; }
+        return s;
+      }
+      function init() {
+        try {
+          gl = surface.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});
+          if (!gl) return false;
+          const v=shader(gl.VERTEX_SHADER,vertex), f=shader(gl.FRAGMENT_SHADER,fragment);
+          if (!v || !f) return false;
+          program=gl.createProgram();
+          gl.attachShader(program,v); gl.attachShader(program,f); gl.linkProgram(program);
+          gl.deleteShader(v); gl.deleteShader(f);
+          if (!gl.getProgramParameter(program,gl.LINK_STATUS)) return false;
+          gl.useProgram(program);
+          const buffer=gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+          gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+          const pos=gl.getAttribLocation(program,'p');
+          gl.enableVertexAttribArray(pos); gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+          uniforms=Object.fromEntries(['resolution','mouse','time','accent','strong','paper'].map(
+            key=>[key,gl.getUniformLocation(program,key)]));
+          return true;
+        } catch (_) { return false; }
+      }
+      function readColours() {
+        const style=getComputedStyle(document.documentElement);
+        // Resolve CSS colours through a tiny 2D canvas, including shorthand hex.
+        const sample=document.createElement('canvas'); sample.width=sample.height=1;
+        const ctx=sample.getContext('2d',{willReadFrequently:true});
+        colours=['--accent','--accent-strong','--paper'].map(key=>{
+          ctx.clearRect(0,0,1,1); ctx.fillStyle=style.getPropertyValue(key).trim();
+          ctx.fillRect(0,0,1,1);
+          return Array.from(ctx.getImageData(0,0,1,1).data).slice(0,3).map(x=>x/255);
+        });
+      }
+      function resize() {
+        const r=hero.getBoundingClientRect();
+        const dpr=Math.min(devicePixelRatio||1,1.5)*(innerWidth<720 ? .7 : 1);
+        surface.width=Math.max(1,Math.round(r.width*dpr));
+        surface.height=Math.max(1,Math.round(r.height*dpr));
+        if (gl) gl.viewport(0,0,surface.width,surface.height);
+      }
+      function tick(now) {
+        frame=0;
+        if (!ready || !visible || document.hidden || reduced.matches) return;
+        if (!start) start=now;
+        mouse=mouse.map((v,i)=>v+(target[i]-v)*.045);
+        gl.useProgram(program);
+        gl.uniform2f(uniforms.resolution,surface.width,surface.height);
+        gl.uniform2f(uniforms.mouse,...mouse);
+        gl.uniform1f(uniforms.time,(now-start)/1000);
+        ['accent','strong','paper'].forEach((key,i)=>gl.uniform3fv(uniforms[key],colours[i]));
+        gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+        frame=requestAnimationFrame(tick);
+      }
+      function sync() {
+        if (frame) cancelAnimationFrame(frame);
+        frame=0; start=0;
+        const active=ready && visible && !document.hidden && !reduced.matches;
+        hero.classList.toggle('shader-ready',active);
+        if (window.heroShaderActive !== active) {
+          window.heroShaderActive=active;
+          dispatchEvent(new Event('shader-state'));
+        }
+        if (active) frame=requestAnimationFrame(tick);
+      }
+      if ('IntersectionObserver' in window && !reduced.matches) {
+        ready=init();
+        if (ready) {
+          readColours(); resize();
+          const observer=new IntersectionObserver(entries=>{
+            visible=entries[0].isIntersecting; sync();
+          });
+          observer.observe(hero);
+        }
+      }
+      hero.addEventListener('pointermove',e=>{
+        if (e.pointerType!=='mouse') return;
+        const r=hero.getBoundingClientRect();
+        target=[(e.clientX-r.left)/r.width,1-(e.clientY-r.top)/r.height];
+      },{passive:true});
+      hero.addEventListener('pointerleave',()=>{target=[.5,.5];});
+      surface.addEventListener('webglcontextlost',e=>{
+        e.preventDefault(); ready=false; sync();
+      });
+      surface.addEventListener('webglcontextrestored',()=>{
+        ready=init(); if (ready) {readColours(); resize();} sync();
+      });
+      new MutationObserver(()=>{if (ready) readColours();}).observe(document.documentElement,
+        {attributes:true,attributeFilter:['data-theme','data-accent']});
+      addEventListener('resize',()=>{if (ready) resize();},{passive:true});
+      document.addEventListener('visibilitychange',sync);
+      reduced.addEventListener('change',()=>{
+        if (!ready && !reduced.matches && 'IntersectionObserver' in window) {
+          ready=init();
+          if (ready) {
+            readColours(); resize();
+            const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting; sync();});
+            observer.observe(hero);
+          }
+        }
+        sync();
+      });
+    })();
+  </script>
+  <script>
+    // Theme transitions and saved accent selection.
+    (() => {
+      const root=document.documentElement, theme=document.getElementById('theme');
+      const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+      let switching=false;
+      theme.addEventListener('click',event=>{
+        if (switching || !document.startViewTransition || reduced.matches) return;
+        event.stopImmediatePropagation();
+        const r=theme.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2;
+        const radius=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+        const transition=document.startViewTransition(()=>{
+          switching=true;
+          try { theme.click(); } finally { switching=false; }
+        });
+        transition.ready.then(()=>{
+          document.documentElement.animate(
+            {clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+radius+'px at '+x+'px '+y+'px)']},
+            {duration:450,easing:'ease-out',pseudoElement:'::view-transition-new(root)'});
+        }).catch(()=>{});
+      },true);
+      const swatches=[...document.querySelectorAll('[data-colour]')];
+      function updateAccent() {
+        swatches.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.colour===root.dataset.accent)));
+      }
+      swatches.forEach(b=>b.addEventListener('click',()=>{
+        root.dataset.accent=b.dataset.colour;
+        try { localStorage.setItem('accent',root.dataset.accent); } catch (_) {}
+        updateAccent();
+        drawFrame(0);
+      }));
+      updateAccent();
+    })();
+
+    // Accessible command palette and keyboard shortcuts.
+    (() => {
+      const palette=document.getElementById('palette'), shortcuts=document.getElementById('shortcuts-dialog');
+      const trigger=document.getElementById('palette-trigger'), input=document.getElementById('palette-input');
+      const results=document.getElementById('palette-results'), status=document.getElementById('palette-status');
+      const theme=document.getElementById('theme');
+      let active=0, matches=[], returnTo=null, pendingG=0;
+      function go(id) {
+        const heading=document.getElementById(id);
+        if (!heading) return;
+        heading.setAttribute('tabindex','-1');
+        heading.focus({preventScroll:true});
+        heading.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+      }
+      const actions=[
+        ...[['Experience','experience-title'],['Skills','skills-title'],['Projects','projects-title'],
+          ['Certifications','cert-title']].map(([label,id])=>({label:'Go to '+label,run:()=>go(id)})),
+        {label:'Toggle theme',run:()=>theme.click()},
+        {label:'Copy email',run:()=>document.getElementById('copy').click()},
+        {label:'Open GitHub',run:()=>window.open('https://github.com/ChittalaSailu','_blank','noopener,noreferrer')},
+        {label:'Open LinkedIn',run:()=>window.open('https://linkedin.com/in/chittalasailu','_blank','noopener,noreferrer')},
+        {label:'Open Resume',run:()=>window.open('https://chittalasailu.github.io/assets/Sailu_Chittala_Resume.pdf','_blank','noopener,noreferrer')},
+        ...['React','FastAPI','PySpark','Databricks','Scikit-learn'].map(label=>({
+          label:'Filter projects by '+label,run:()=>{
+            const b=[...document.querySelectorAll('.filters .filter')].find(x=>x.dataset.filter===label);
+            if (b) b.click();
+            go('projects-title');
+          }
+        }))
+      ];
+      function score(label,query) {
+        const text=label.toLowerCase(); let index=0, gaps=0, last=-1;
+        for (const ch of query.toLowerCase().trim()) {
+          const found=text.indexOf(ch,index);
+          if (found<0) return Infinity;
+          if (last>=0) gaps+=found-last-1;
+          last=found; index=found+1;
+        }
+        return gaps;
+      }
+      function render() {
+        matches=actions.map(a=>({a,score:score(a.label,input.value)}))
+          .filter(x=>Number.isFinite(x.score)).sort((a,b)=>a.score-b.score).map(x=>x.a);
+        active=0; results.replaceChildren();
+        matches.forEach((action,i)=>{
+          const b=document.createElement('button');
+          b.type='button'; b.className='button'; b.textContent=action.label;
+          b.addEventListener('click',()=>execute(i));
+          b.addEventListener('focus',()=>{active=i; highlight();});
+          results.appendChild(b);
+        });
+        highlight();
+      }
+      function highlight() {
+        [...results.children].forEach((b,i)=>b.setAttribute('aria-current',String(i===active)));
+        results.children[active]?.scrollIntoView({block:'nearest'});
+        status.textContent=matches.length
+          ? matches.length+' actions. Selected: '+matches[active].label
+          : 'No matching actions';
+      }
+      function execute(i) {
+        const action=matches[i]; if (!action) return;
+        // Close synchronously before executing so navigation can take focus.
+        const triggerFocus=returnTo;
+        palette.close(); returnTo=null;
+        triggerFocus?.focus({preventScroll:true});
+        action.run();
+      }
+      function openPalette() {
+        if (palette.open || shortcuts.open) return;
+        returnTo=document.activeElement;
+        input.value=''; render(); palette.showModal(); input.focus();
+      }
+      trigger.addEventListener('click',openPalette);
+      input.addEventListener('input',render);
+      palette.addEventListener('keydown',e=>{
+        if (e.key==='ArrowDown' || e.key==='ArrowUp') {
+          e.preventDefault();
+          if (matches.length) active=(active+(e.key==='ArrowDown'?1:-1)+matches.length)%matches.length;
+          input.focus();
+          highlight();
+        } else if (e.key==='Enter' && e.target===input) { e.preventDefault(); execute(active); }
+      });
+      function openShortcuts() {
+        if (palette.open || shortcuts.open) return;
+        returnTo=document.activeElement; shortcuts.showModal();
+      }
+      [palette,shortcuts].forEach(dialog=>{
+        dialog.addEventListener('close',()=>{
+          if (returnTo) { returnTo.focus({preventScroll:true}); returnTo=null; }
+        });
+        dialog.addEventListener('keydown',e=>{
+          if (e.key!=='Tab') return;
+          const focusable=[...dialog.querySelectorAll('button:not([disabled]), input:not([disabled])')];
+          const first=focusable[0], last=focusable[focusable.length-1];
+          if (e.shiftKey && document.activeElement===first) {e.preventDefault(); last.focus();}
+          else if (!e.shiftKey && document.activeElement===last) {e.preventDefault(); first.focus();}
+        });
+      });
+      document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>
+        document.getElementById(b.dataset.close).close()));
+      document.addEventListener('keydown',e=>{
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='k') {
+          e.preventDefault(); openPalette(); return;
+        }
+        if (palette.open || shortcuts.open || e.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const key=e.key.toLowerCase();
+        if (key==='?') {e.preventDefault(); openShortcuts();}
+        else if (key==='t') {e.preventDefault(); theme.click();}
+        else if (key==='/') {e.preventDefault(); go('terminal-title'); document.getElementById('terminal-input').focus({preventScroll:true});}
+        else if (key==='p' && Date.now()-pendingG<1000) {e.preventDefault(); pendingG=0; go('projects-title');}
+        else if (key==='g') pendingG=Date.now();
+        else pendingG=0;
+      });
+    })();
+
+    // Portfolio terminal. Commands only display page data and never execute a shell.
+    (() => {
+      const form=document.getElementById('terminal-form'), input=document.getElementById('terminal-input');
+      const output=document.getElementById('terminal-output');
+      const commands=['help','whoami','skills','projects','experience','certs','contact','github','theme','clear'];
+      const history=[]; let index=0, demoTimer;
+      const text=selector=>document.querySelector(selector)?.textContent.trim() || '';
+      function line(value) {
+        const el=document.createElement('div'); el.textContent=value;
+        output.appendChild(el); output.scrollTop=output.scrollHeight;
+      }
+      function run(raw) {
+        const command=raw.trim().toLowerCase();
+        if (!command) return;
+        if (command==='clear') {output.replaceChildren(); return;}
+        line('~/sailu $ '+raw);
+        const data={
+          help:commands.join('  ·  '),
+          whoami:text('#name')+' — Software Engineer · Backend, AI & Data',
+          skills:[...document.querySelectorAll('.skill-group')].map(x=>x.querySelector('.chip').textContent+' — '+x.querySelector('.level').textContent).join('\n'),
+          projects:[...document.querySelectorAll('.project')].map(x=>x.querySelector('h3').textContent+' — '+x.querySelector('.project-summary').textContent).join('\n'),
+          experience:text('.experience-card'),
+          certs:[...document.querySelectorAll('.certs span')].map(x=>x.textContent.trim()).join('\n'),
+          contact:'chittalasailu02@gmail.com · https://linkedin.com/in/chittalasailu',
+          github:'https://github.com/ChittalaSailu'
+        };
+        if (command==='theme') {
+          document.getElementById('theme').click();
+          line('Theme switched.');
+        } else line(Object.hasOwn(data,command)?data[command]:'Unknown command: '+raw+'. Type help for available commands.');
+      }
+      form.addEventListener('submit',e=>{
+        e.preventDefault(); clearTimeout(demoTimer);
+        const value=input.value; input.value='';
+        if (value.trim()) {history.push(value); index=history.length; run(value);}
+      });
+      input.addEventListener('keydown',e=>{
+        clearTimeout(demoTimer);
+        if (e.key==='ArrowUp' || e.key==='ArrowDown') {
+          e.preventDefault();
+          index=Math.max(0,Math.min(history.length,index+(e.key==='ArrowUp'?-1:1)));
+          input.value=history[index] || '';
+        } else if (e.key==='Tab' && !e.shiftKey && input.value) {
+          const options=commands.filter(c=>c.startsWith(input.value.toLowerCase()));
+          if (options.length) {
+            e.preventDefault();
+            if (options.length===1) input.value=options[0];
+            else line(options.join('  ·  '));
+          }
+        }
+      });
+      function demo() {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) {run('whoami'); return;}
+        const preview=document.createElement('div'); preview.setAttribute('aria-hidden','true');
+        output.appendChild(preview); let i=0;
+        function step() {
+          if (document.hidden || document.activeElement===input || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            preview.remove(); return;
+          }
+          preview.textContent='~/sailu $ '+'whoami'.slice(0,++i);
+          if (i<6) demoTimer=setTimeout(step,110);
+          else {preview.remove(); run('whoami');}
+        }
+        step();
+      }
+      if ('IntersectionObserver' in window) {
+        const observer=new IntersectionObserver(entries=>{
+          if (entries[0].isIntersecting) {observer.disconnect(); demo();}
+        },{threshold:.25});
+        observer.observe(document.getElementById('terminal'));
+      }
+    })();
+  </script>
+  <script>
+    // Public GitHub data, cached per browser tab for 30 minutes.
+    (() => {
+      const panel=document.getElementById('github-data');
+      const cacheKey='sailu-github-v1', ttl=30*60*1000;
+      function node(tag,text,cls) {
+        const el=document.createElement(tag);
+        if (text!==undefined) el.textContent=text;
+        if (cls) el.className=cls;
+        return el;
+      }
+      function link(label,href) {
+        const a=node('a',label); a.href=href; a.target='_blank'; a.rel='noopener noreferrer'; return a;
+      }
+      function relative(date) {
+        const seconds=Math.max(0,Math.floor((Date.now()-Date.parse(date))/1000));
+        if (!Number.isFinite(seconds)) return 'Update time unavailable';
+        const units=[['year',31536000],['month',2592000],['day',86400],['hour',3600],['minute',60]];
+        for (const [unit,size] of units) if (seconds>=size) {
+          const amount=Math.floor(seconds/size);
+          return typeof Intl.RelativeTimeFormat==='function'
+            ? new Intl.RelativeTimeFormat('en',{numeric:'always'}).format(-amount,unit)
+            : amount+' '+unit+(amount===1?'':'s')+' ago';
+        }
+        return 'Just now';
+      }
+      function render(profile,repos) {
+        panel.replaceChildren();
+        const metrics=node('div',undefined,'github-metrics');
+        metrics.append(node('strong',profile.public_repos+' public repositories'),
+          node('strong',profile.followers+' followers'));
+        panel.append(metrics,node('h3','Recently updated repositories'));
+        const list=node('ul',undefined,'repo-list');
+        [...repos].sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at)).slice(0,3).forEach(repo=>{
+          const li=node('li');
+          li.append(link(repo.name,'https://github.com/ChittalaSailu/'+encodeURIComponent(repo.name)),
+            node('p',repo.description || 'No description provided.'),
+            node('p',(repo.language || 'Language not listed')+' · Updated '+relative(repo.updated_at),'level'));
+          list.appendChild(li);
+        });
+        panel.append(list);
+        const counts=new Map();
+        repos.forEach(r=>{if(r.language) counts.set(r.language,(counts.get(r.language)||0)+1);});
+        const entries=[...counts].sort((a,b)=>b[1]-a[1]);
+        if (entries.length) {
+          const total=entries.reduce((sum,e)=>sum+e[1],0);
+          panel.append(node('h3','Primary languages in fetched repositories'));
+          const bar=node('div',undefined,'language-bar'), legend=node('div',undefined,'language-legend');
+          bar.setAttribute('aria-hidden','true');
+          entries.forEach(([name,count],i)=>{
+            const part=node('span'); part.style.width=(count/total*100)+'%';
+            part.style.background='hsl('+((i*137.508+320)%360)+' 65% 52%)';
+            bar.appendChild(part);
+            legend.append(node('span',name+' '+count));
+          });
+          panel.append(bar,legend);
+        }
+        panel.append(link('View GitHub profile ↗','https://github.com/ChittalaSailu'));
+      }
+      function valid(data) {
+        return data && data.profile && Number.isFinite(data.profile.public_repos) &&
+          Number.isFinite(data.profile.followers) && Array.isArray(data.repos) &&
+          data.repos.every(r=>r && typeof r.name==='string');
+      }
+      async function load() {
+        try {
+          let cached;
+          try {cached=JSON.parse(sessionStorage.getItem(cacheKey));} catch (_) {}
+          if (valid(cached) && Date.now()-cached.time>=0 && Date.now()-cached.time<ttl) {
+            render(cached.profile,cached.repos); return;
+          }
+          const controller=new AbortController();
+          const timeout=setTimeout(()=>controller.abort(),12000);
+          let responses;
+          try {
+            responses=await Promise.all([
+              fetch('https://api.github.com/users/Chittalasailu',{signal:controller.signal}),
+              fetch('https://api.github.com/users/Chittalasailu/repos?sort=updated&per_page=100',{signal:controller.signal})
+            ]);
+            if (responses.some(r=>!r.ok)) throw new Error('GitHub unavailable');
+            const [profile,repos]=await Promise.all(responses.map(r=>r.json()));
+            const data={profile,repos,time:Date.now()};
+            if (!valid(data)) throw new Error('Unexpected response');
+            try {sessionStorage.setItem(cacheKey,JSON.stringify(data));} catch (_) {}
+            render(profile,repos);
+          } finally {clearTimeout(timeout); controller.abort();}
+        } catch (_) {
+          panel.replaceChildren(node('p','GitHub data unavailable right now'),
+            link('Visit GitHub profile ↗','https://github.com/ChittalaSailu'));
+        }
+      }
+      load();
+    })();
   </script>
 </body>
 </html>
