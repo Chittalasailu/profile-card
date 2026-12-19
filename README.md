@@ -74,3 +74,19 @@ The page remains a single HTML file with browser APIs only. GitHub data requires
 ### Verification
 
 Earlier Chrome checks above cover the original layout and interactions. The new scripts were syntax-checked and the colour pairs reviewed. Live WebGL rendering, browser transition support, API responses and assistive-technology behavior still require browser verification.
+
+## Playground and portfolio tools
+
+- **Skills globe:** A canvas projects 16 Fibonacci-sphere points with perspective, depth sizing and opacity. Drag with a mouse or touch to rotate; release to let inertia decay. Hover highlights a tag. Technology filters link to the matching projects. Tab into the alternative tag buttons for keyboard access. Reduced motion shows a static globe, and rendering pauses off-screen.
+- **Playground tabs:** Terminal, Ask me and Voice use a roving tab stop. Left/right arrows, Home and End switch tabs. The terminal retains its local commands, history and completion.
+- **Ask me:** On the first question, the page builds chunks from the bio, experience, skills, projects, certifications and contact details. It tokenises text, removes stop words, lightly stems words and calculates TF-IDF vectors. Cosine similarity ranks the chunks. Up to two matching excerpts are returned with section links. Queries below the similarity threshold receive an explicit no-information response. No generated facts or external model calls are involved.
+- **Voice:** Click Start listening to opt in. The browser's speech recognition API maps recognised phrases to existing navigation, theme, accent and contact controls. Unsupported browsers disable the microphone. Speech processing may use the browser vendor's online service.
+- **GitHub activity:** When the activity panel enters view, it requests up to 100 public events and caches them for 30 minutes in session storage. The SVG shows a 13-by-7 grid covering 90 days plus one outside-window cell. Arrow keys move between cells. This is a view of returned events, and may be incomplete when GitHub limits the response.
+- **Share:** The dialog generates a QR code locally, copies the profile link, downloads a vCard and offers native sharing when available. The encoder uses QR version 4, byte mode, error correction M, two Reed–Solomon blocks and mask 0. It draws a four-module white quiet zone and uses a dark accent ink for contrast. It supports payloads up to 62 bytes.
+- **Hacker mode:** Enter the Konami sequence to toggle the cosmetic green theme. A six-second canvas effect runs when motion is allowed. Escape exits the mode after closing any open dialog.
+- **Print:** Choose Print / Save as PDF from the command palette. Print styles remove interactive decoration and arrange the profile, experience, skills, projects and certifications as a compact monochrome resume.
+- **Discovery:** The command palette includes the new tools, sharing, print and mode actions. The question-mark overlay lists shortcuts and explains where to find the tools.
+
+### Verification of the latest additions
+
+All inline scripts passed JavaScript syntax checks. The QR matrix dimensions, finder pattern and Reed–Solomon parity syndromes passed local checks. Browser-based QR scanning, speech permissions, live API responses, print pagination, GPU rendering and screen-reader behavior remain to be verified. The new mobile and keyboard layouts were reviewed in CSS and JavaScript.
