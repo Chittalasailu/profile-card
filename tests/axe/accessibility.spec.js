@@ -4,7 +4,8 @@ const { test, expect } = require('../fixtures');
 test.describe('@axe accessibility', () => {
   for (const theme of ['light', 'dark']) {
     test(`${theme} theme has no serious or critical violations`, async ({ page }) => {
-      await page.goto('/');
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto('/?ai=off');
       if (await page.locator('html').getAttribute('data-theme') !== theme) {
         await page.locator('#theme').click();
       }

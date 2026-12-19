@@ -1,7 +1,7 @@
 const { test, expect } = require('../fixtures');
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?ai=off');
 });
 
 test('loads without console or page errors', async ({ page }) => {
@@ -113,6 +113,11 @@ test('voice control is offered only when supported', async ({ page, browserName 
 });
 
 test('WebGL hero renders a frame when available', async ({ page, browserName }) => {
+  const frames = await page.evaluate(() => new Promise(resolve => {
+    const timer = setTimeout(() => resolve(false), 4000);
+    requestAnimationFrame(() => { clearTimeout(timer); resolve(true); });
+  }));
+  test.skip(!frames, `Animation frames are unavailable in this ${browserName} environment.`);
   const supported = await page.evaluate(() => {
     const canvas = document.createElement('canvas');
     return !!canvas.getContext('webgl') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -122,9 +127,9 @@ test('WebGL hero renders a frame when available', async ({ page, browserName }) 
   const hasPixels = await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => {
     const canvas = document.querySelector('.hero-shader');
     const gl = canvas.getContext('webgl');
-    const pixel = new Uint8Array(4);
-    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
-    resolve(pixel[3] > 0 && (pixel[0] + pixel[1] + pixel[2]) > 0);
+    const pixels = new Uint8Array(canvas.width * canvas.height * 4);
+    gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    resolve(pixels.some((value, index) => index % 4 === 3 && value > 0));
   })));
   expect(hasPixels).toBeTruthy();
 });

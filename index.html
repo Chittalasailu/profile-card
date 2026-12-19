@@ -38,7 +38,7 @@
     :root {
       color-scheme: light;
       --paper:#ffffff; --surface:#ffffff; --sunken:#fdeef4;
-      --ink:#0a0a0a; --ink-2:#333333; --ink-3:#555555;
+      --ink:#0a0a0a; --ink-2:#333333; --ink-3:#4a4a4a;
       --rule:#f4cfdf; --rule-strong:#e8a0c0;
       --accent:#d6197a; --accent-strong:#a80f5c; --accent-soft:#fde4ef; --on-accent:#ffffff;
       --shadow-card:0 1px 2px rgba(0,0,0,.04), 0 22px 44px -34px rgba(0,0,0,.36);
@@ -46,7 +46,7 @@
     :root[data-theme="dark"] {
       color-scheme: dark;
       --paper:#000000; --surface:#0d0d0d; --sunken:#1a1a1a;
-      --ink:#ffffff; --ink-2:#d9d9d9; --ink-3:#a6a6a6;
+      --ink:#ffffff; --ink-2:#d9d9d9; --ink-3:#b8b8b8;
       --rule:#2a2a2a; --rule-strong:#4a4a4a;
       --accent:#ff4fa3; --accent-strong:#ff8cc4; --accent-soft:#2a0f1c; --on-accent:#000000;
       --shadow-card:0 1px 2px rgba(0,0,0,.3), 0 22px 44px -32px rgba(0,0,0,.85);
@@ -335,6 +335,13 @@
     .palette-trigger { font-family:"IBM Plex Mono",monospace; }
     .hero-shader { display:none; position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
     .shader-ready .hero-shader { display:block; }
+    .particles-active #name { color:transparent; text-shadow:none; }
+    .particles-active .aurora { display:block; z-index:-2; }
+    .photo-wrap:focus-within .orbit, .photo-wrap:focus-within .orbit span { animation-play-state:paused; }
+    @media (forced-colors:active) {
+      .particles-active #name { color:CanvasText; }
+      .hero-shader { display:none !important; }
+    }
     .shader-ready .aurora { display:none; }
     ::view-transition-old(root), ::view-transition-new(root) { animation:none; mix-blend-mode:normal; }
     ::view-transition-new(root) { z-index:2; }
@@ -444,6 +451,7 @@
       .print-contact { display:block; font-size:9pt; }
       h1 { font-size:26pt; } h2 { font-size:15pt; margin:0 0 4pt; } h3 { font-size:11pt; }
       .role, .bio { font-size:10pt; margin:3pt 0; }
+      .particles-active #name { color:#000 !important; }
       .role > [aria-hidden="true"] { display:none; }
       .role .sr-only { position:static; width:auto; height:auto; margin:0; overflow:visible; clip-path:none; white-space:normal; }
       .section { padding:7pt 0; break-inside:avoid; }
@@ -491,7 +499,7 @@
   </svg>
   <div class="page">
     <header class="topbar">
-      <div class="brand"><span class="monogram" aria-label="SC">SC</span> <span class="brand-name">Sailu Chittala</span></div>
+      <div class="brand"><button class="monogram" id="monogram-burst" type="button" aria-label="SC — animate profile name">SC</button> <span class="brand-name">Sailu Chittala</span></div>
       <div class="accent-picker" role="group" aria-label="Accent colour">
         <button type="button" data-colour="pink" aria-label="Pink accent" aria-pressed="true"></button>
         <button type="button" data-colour="violet" aria-label="Violet accent" aria-pressed="false"></button>
@@ -527,7 +535,7 @@
             <span class="initials" id="initials" aria-hidden="true">SC</span>
             <img id="portrait" src="https://chittalasailu.github.io/assets/img/sailu-chittala.webp" alt="Portrait of Sailu Chittala" width="440" height="440" fetchpriority="high">
           </div></div>
-          <div class="orbit" aria-hidden="true">
+          <div class="orbit" aria-label="Technology badges">
             <span title="Python"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-5 0-5 2-5 5h6v2H5c-3 0-3 7 0 7h3v-4c0-2 2-3 4-3h4c2 0 2-2 2-4s-2-3-6-3Z"/><path d="M12 21c5 0 5-2 5-5h-6v-2h8c3 0 3-7 0-7h-3v4c0 2-2 3-4 3H8c-2 0-2 2-2 4s2 3 6 3Z"/><path d="M10 6h.1M14 18h.1"/></svg></span>
             <span title="React"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.5"/></svg></span>
             <span title="FastAPI"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-13h-7l1-7z"/></svg></span>
@@ -652,7 +660,14 @@
         </div>
       </div>
       <div id="ask-panel" role="tabpanel" aria-labelledby="tab-ask" hidden>
-        <p class="level">How it works: TF-IDF + cosine similarity, runs entirely in your browser</p>
+        <p id="ai-engine" class="level" role="status" aria-live="polite">Engine: Keyword (TF-IDF)</p>
+        <p class="level">How it works: local embeddings or TF-IDF + cosine similarity, runs in your browser.</p>
+        <div id="ai-loading" hidden>
+          <p>Running a 23 MB AI model locally in your browser; nothing is sent to a server.</p>
+          <label for="ai-progress">Model download</label>
+          <progress id="ai-progress" max="100" value="0"></progress>
+          <span id="ai-progress-text" aria-live="polite">0% · 0 MB</span>
+        </div>
         <div class="suggestions">
           <button class="chip" type="button">What projects has she built?</button>
           <button class="chip" type="button">What did she do at FOSSEE?</button>
@@ -1049,167 +1064,13 @@
     document.addEventListener('DOMContentLoaded', () => {
       try {
 
-    // Raw WebGL hero. The CSS aurora remains the fallback.
-    (() => {
-      const hero = document.querySelector('.hero');
-      const surface = document.createElement('canvas');
-      surface.className = 'hero-shader';
-      surface.setAttribute('aria-hidden','true');
-      hero.prepend(surface);
-      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-      let gl, program, uniforms, visible = false, frame = 0, start = 0, lastPaint = 0, ready = false;
-      let mouse = [.5,.5], target = [.5,.5], colours = [];
-      const vertex = 'attribute vec2 p; void main(){gl_Position=vec4(p,0.,1.);}';
-      const fragment = `
-        precision mediump float;
-        uniform vec2 resolution, mouse;
-        uniform float time;
-        uniform vec3 accent, strong, paper;
-        float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-        float noise(vec2 p){
-          vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
-          return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
-            mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.)),f.x),f.y);
-        }
-        float fbm(vec2 p){
-          float n=0., a=.5;
-          for(int i=0;i<4;i++){n+=a*noise(p); p=p*2.03+vec2(4.1,1.7); a*=.5;}
-          return n;
-        }
-        void main(){
-          vec2 uv=gl_FragCoord.xy/resolution;
-          vec2 p=uv*vec2(resolution.x/resolution.y,1.)*2.;
-          p+=(mouse-.5)*.25;
-          float t=time*.12;
-          float n=fbm(p+vec2(t,-t*.6));
-          float m=fbm(p*1.3+vec2(n*2.,t*.5));
-          vec3 violet=mix(strong,vec3(.55,.30,.90),.55);
-          vec3 c=mix(mix(accent,violet,smoothstep(.25,.8,m)),strong,n*.45);
-          c=mix(paper,c,.12+.24*smoothstep(.25,.85,n));
-          gl_FragColor=vec4(c,1.);
-        }`;
-      function shader(type, source) {
-        const s = gl.createShader(type);
-        gl.shaderSource(s,source); gl.compileShader(s);
-        if (!gl.getShaderParameter(s,gl.COMPILE_STATUS)) { gl.deleteShader(s); return null; }
-        return s;
-      }
-      function init() {
-        try {
-          gl = surface.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});
-          if (!gl) return false;
-          const v=shader(gl.VERTEX_SHADER,vertex), f=shader(gl.FRAGMENT_SHADER,fragment);
-          if (!v || !f) return false;
-          program=gl.createProgram();
-          gl.attachShader(program,v); gl.attachShader(program,f); gl.linkProgram(program);
-          gl.deleteShader(v); gl.deleteShader(f);
-          if (!gl.getProgramParameter(program,gl.LINK_STATUS)) return false;
-          gl.useProgram(program);
-          const buffer=gl.createBuffer();
-          gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-          gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-          const pos=gl.getAttribLocation(program,'p');
-          gl.enableVertexAttribArray(pos); gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
-          uniforms=Object.fromEntries(['resolution','mouse','time','accent','strong','paper'].map(
-            key=>[key,gl.getUniformLocation(program,key)]));
-          return true;
-        } catch (_) { return false; }
-      }
-      function readColours() {
-        const style=getComputedStyle(document.documentElement);
-        // Resolve CSS colours through a tiny 2D canvas, including shorthand hex.
-        const sample=document.createElement('canvas'); sample.width=sample.height=1;
-        const ctx=sample.getContext('2d',{willReadFrequently:true});
-        colours=['--accent','--accent-strong','--paper'].map(key=>{
-          ctx.clearRect(0,0,1,1); ctx.fillStyle=style.getPropertyValue(key).trim();
-          ctx.fillRect(0,0,1,1);
-          return Array.from(ctx.getImageData(0,0,1,1).data).slice(0,3).map(x=>x/255);
-        });
-      }
-      function resize() {
-        const r=hero.getBoundingClientRect();
-        const dpr=Math.min(devicePixelRatio||1,1.5)*(innerWidth<720 ? .7 : 1);
-        surface.width=Math.max(1,Math.round(r.width*dpr));
-        surface.height=Math.max(1,Math.round(r.height*dpr));
-        if (gl) gl.viewport(0,0,surface.width,surface.height);
-      }
-      function tick(now) {
-        frame=0;
-        if (!ready || !visible || document.hidden || reduced.matches) return;
-        if (lastPaint && now-lastPaint<33) {frame=requestAnimationFrame(tick);return;}
-        lastPaint=now;
-        if (!start) start=now;
-        mouse=mouse.map((v,i)=>v+(target[i]-v)*.045);
-        gl.useProgram(program);
-        gl.uniform2f(uniforms.resolution,surface.width,surface.height);
-        gl.uniform2f(uniforms.mouse,...mouse);
-        gl.uniform1f(uniforms.time,(now-start)/1000);
-        ['accent','strong','paper'].forEach((key,i)=>gl.uniform3fv(uniforms[key],colours[i]));
-        gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-        frame=requestAnimationFrame(tick);
-      }
-      function sync() {
-        if (frame) cancelAnimationFrame(frame);
-        frame=0; start=0; lastPaint=0;
-        const active=ready && visible && !document.hidden && !reduced.matches &&
-          !document.documentElement.classList.contains('hacker');
-        hero.classList.toggle('shader-ready',active);
-        if (window.heroShaderActive !== active) {
-          window.heroShaderActive=active;
-          dispatchEvent(new Event('shader-state'));
-        }
-        if (active) frame=requestAnimationFrame(tick);
-      }
-      if ('IntersectionObserver' in window && !reduced.matches) {
-        ready=init();
-        if (ready) {
-          readColours(); resize();
-          const observer=new IntersectionObserver(entries=>{
-            visible=entries[0].isIntersecting; sync();
-          });
-          observer.observe(hero);
-        }
-      }
-      hero.addEventListener('pointermove',e=>{
-        if (e.pointerType!=='mouse') return;
-        const r=hero.getBoundingClientRect();
-        target=[(e.clientX-r.left)/r.width,1-(e.clientY-r.top)/r.height];
-      },{passive:true});
-      hero.addEventListener('pointerleave',()=>{target=[.5,.5];});
-      surface.addEventListener('webglcontextlost',e=>{
-        e.preventDefault(); ready=false; sync();
-      });
-      surface.addEventListener('webglcontextrestored',()=>{
-        ready=init(); if (ready) {readColours(); resize();} sync();
-      });
-      new MutationObserver(()=>{if (ready) readColours();}).observe(document.documentElement,
-        {attributes:true,attributeFilter:['data-theme','data-accent']});
-      addEventListener('resize',()=>{if (ready) resize();},{passive:true});
-      document.addEventListener('visibilitychange',sync);
-      addEventListener('hacker-state',()=>{if(ready) readColours();sync();});
-      reduced.addEventListener('change',()=>{
-        if (!ready && !reduced.matches && 'IntersectionObserver' in window) {
-          ready=init();
-          if (ready) {
-            readColours(); resize();
-            const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting; sync();});
-            observer.observe(hero);
-          }
-        }
-        sync();
-      });
-    })();
-  
-      } catch (error) { console.warn("Optional feature unavailable", error); }
-      try {
-
     // Theme transitions and saved accent selection.
     (() => {
       const root=document.documentElement, theme=document.getElementById('theme');
       const reduced=matchMedia('(prefers-reduced-motion: reduce)');
       let switching=false;
       theme.addEventListener('click',event=>{
-        if (switching || !document.startViewTransition || reduced.matches) return;
+        if (!event.isTrusted || switching || !document.startViewTransition || reduced.matches) return;
         event.stopImmediatePropagation();
         const r=theme.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2;
         const radius=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
@@ -1548,6 +1409,7 @@
         });
         if (focus) tabs[i].focus();
         if (i!==2) stopVoice?.();
+        if (i===1) ensureSemantic();
       }
       window.activatePlayTab=i=>activate(i);
       tabs.forEach((tab,i)=>{
@@ -1564,7 +1426,53 @@
       });
 
       // Extractive answers use only text already present on the page.
-      let index=null, stopVoice=null;
+      let index=null, stopVoice=null, aiWorker=null, semanticReady=false, aiStarted=false, requestId=0, aiTimer=0;
+      const pending=new Map();
+      const engine=document.getElementById('ai-engine'), loading=document.getElementById('ai-loading');
+      function fallbackEngine() {
+        clearTimeout(aiTimer);
+        semanticReady=false; loading.hidden=true;
+        engine.textContent='Engine: Keyword (TF-IDF)';
+        if(aiWorker) aiWorker.terminate();
+        aiWorker=null;
+        for(const question of pending.values()) keywordAnswer(question);
+        pending.clear();
+      }
+      function ensureSemantic() {
+        if(aiStarted) return;
+        aiStarted=true;
+        const params=new URLSearchParams(location.search);
+        if(params.get('ai')==='off' || params.get('test')==='1' || !navigator.onLine || !('Worker' in window)) return;
+        if(!index) index=buildIndex();
+        loading.hidden=false;
+        engine.textContent='Engine: Keyword (TF-IDF) · loading semantic model';
+        try {
+          const source=document.getElementById('ai-worker-source').textContent;
+          const workerUrl=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+          try { aiWorker=new Worker(workerUrl,{type:'module'}); }
+          finally { URL.revokeObjectURL(workerUrl); }
+          aiWorker.onmessage=({data})=>{
+            if(data.type==='progress') {
+              document.getElementById('ai-progress').value=data.percent;
+              document.getElementById('ai-progress-text').textContent=data.percent+'% · '+data.mb.toFixed(1)+' MB';
+            } else if(data.type==='ready') {
+              clearTimeout(aiTimer);
+              semanticReady=true;loading.hidden=true;
+              engine.textContent='Engine: Semantic AI (MiniLM · '+data.device.toUpperCase()+' '+data.dtype+')';
+            } else if(data.type==='answer') {
+              if(!pending.has(data.id)) return;
+              pending.delete(data.id);
+              // Calibrated against WASM q8 paraphrases and unrelated questions.
+              const matches=data.matches.filter(m=>m.score>=.21);
+              if(!matches.length) noAnswer();
+              else renderMatches(matches.map(m=>({d:index.docs[m.index],score:m.score})),true);
+            } else if(data.type==='error') fallbackEngine();
+          };
+          aiWorker.onerror=()=>fallbackEngine();
+          aiTimer=setTimeout(fallbackEngine,120000);
+          aiWorker.postMessage({type:'init',chunks:index.docs.map(d=>d.text)});
+        } catch (_) {fallbackEngine();}
+      }
       const stop=new Set('a an the is are was were be been do does did how what which who where when why she her he his i me my you your to of on in at and or with for has have had it this that about'.split(' '));
       function tokens(text) {
         return (text.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(w=>!stop.has(w)).map(w=>{
@@ -1607,18 +1515,35 @@
         const el=document.createElement('div'); el.className='bubble '+kind;
         el.textContent=text; log.appendChild(el); return el;
       }
-      function answer(question) {
-        if (!question.trim()) return;
-        bubble(question,'question');
+      function noAnswer() {
+        bubble("I don't have that information on this page.",'answer');
+      }
+      function keywordAnswer(question) {
         if (!index) index=buildIndex();
         const q=index.vector(frequencies(tokens(question)));
         const ranked=index.docs.map(d=>{
           let dot=0; q.v.forEach((v,w)=>{dot+=v*(d.vec.v.get(w)||0);});
           return {d,score:q.norm && d.vec.norm ? dot/(q.norm*d.vec.norm) : 0};
         }).sort((a,b)=>b.score-a.score);
-        if (ranked[0].score<.12) {bubble("I don't have that information on this page.",'answer');return;}
+        if (ranked[0].score<.12) {noAnswer();return;}
         const best=ranked.slice(0,2).filter(x=>x.score>=.12);
+        renderMatches(best);
+      }
+      function answer(question) {
+        if (!question.trim()) return;
+        bubble(question,'question');
+        ensureSemantic();
+        if(semanticReady && aiWorker) {
+          const id=++requestId; pending.set(id,question);
+          aiWorker.postMessage({type:'query',id,question});
+        } else keywordAnswer(question);
+      }
+      function renderMatches(best,semantic=false) {
         const el=bubble(best.map(x=>x.d.text.replace(/\s+/g,' ').trim()).join(' '),'answer');
+        const confidence=document.createElement('p');confidence.className='level';
+        confidence.textContent='Confidence: '+(best[0].score>=(semantic ? .40 : .65)?'High':
+          best[0].score>=(semantic ? .30 : .48)?'Medium':'Low');
+        el.appendChild(confidence);
         const sources=document.createElement('p'); sources.textContent='Sources: ';
         const seen=new Set();
         best.forEach(({d})=>{
@@ -2388,6 +2313,360 @@
         });
       })();
     }
+  </script>
+<script type="text/plain" id="ai-worker-source">
+// Loaded only after the visitor opens Ask me. Queries never leave this worker.
+const CDN = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2';
+const MODEL = 'Xenova/all-MiniLM-L6-v2';
+let extractor = null, vectors = [];
+let queue = Promise.resolve();
+const downloads = new Map();
+
+function progress(event) {
+  if (event.status !== 'progress' || !event.total || !event.file) return;
+  downloads.set(event.file, { loaded: event.loaded || 0, total: event.total });
+  let loaded = 0, total = 0;
+  for (const file of downloads.values()) { loaded += file.loaded; total += file.total; }
+  postMessage({ type: 'progress', percent: Math.min(100, Math.round(100 * loaded / total)), mb: loaded / 1048576 });
+}
+
+async function embed(text) {
+  const tensor = await extractor(text, { pooling: 'mean', normalize: true });
+  const vector = Float32Array.from(tensor.data);
+  tensor.dispose?.();
+  return vector;
+}
+
+async function initialise(chunks) {
+  const { pipeline, env } = await import(CDN);
+  env.allowLocalModels = false;
+  env.useBrowserCache = true;
+  // Quantized WebGPU embeddings are unreliable with this Transformers.js version.
+  // Use the smaller, verified WASM model on every device.
+  const device = 'wasm', dtype = 'q8';
+  extractor = await pipeline('feature-extraction', MODEL, { device, dtype, progress_callback: progress });
+  const [intern, fossee, food] = await Promise.all([
+    embed('where is she interning?'),
+    embed('AI Software Development Intern at FOSSEE, IIT Bombay'),
+    embed('what is her favourite food?')
+  ]);
+  if (!passesSelfCheck(cosine(intern, fossee), cosine(food, fossee))) {
+    throw new Error('Embedding self-check failed');
+  }
+  vectors = [];
+  for (const chunk of chunks) vectors.push(await embed(chunk));
+  postMessage({ type: 'ready', device, dtype });
+}
+
+function passesSelfCheck(internScore, foodScore) {
+  return Number.isFinite(internScore) && Number.isFinite(foodScore) && internScore > foodScore + .15;
+}
+
+function cosine(a, b) {
+  let dot = 0, aa = 0, bb = 0;
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i] * b[i]; aa += a[i] * a[i]; bb += b[i] * b[i];
+  }
+  return aa && bb ? dot / Math.sqrt(aa * bb) : 0;
+}
+
+self.addEventListener('message', ({ data }) => {
+  queue = queue.then(async () => {
+    if (data.type === 'init') await initialise(data.chunks);
+    if (data.type === 'query' && extractor) {
+      const query = await embed(data.question);
+      const matches = vectors.map((v, index) => ({ index, score: cosine(query, v) }))
+        .sort((a, b) => b.score - a.score).slice(0, 2);
+      postMessage({ type: 'answer', id: data.id, matches });
+    }
+  }).catch(() => { postMessage({ type: 'error' }); });
+});
+
+</script>
+  <script>
+// The GPU draws points; typed arrays hold the spring simulation.
+(() => {
+  const hero = document.querySelector('.hero');
+  const heading = document.getElementById('name');
+  if (!hero || !heading) return;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'hero-shader';
+  canvas.dataset.heroParticles = '';
+  canvas.setAttribute('aria-hidden', 'true');
+  hero.prepend(canvas);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const forced = matchMedia('(forced-colors: active)');
+  const badges = [...hero.querySelectorAll('.orbit span')];
+  const monogram = document.getElementById('monogram-burst');
+  let gl, program, buffer, uniforms, position, ready = false, visible = false, active = false;
+  let frame = 0, last = 0, width = 0, height = 0, dpr = 1, count = 0;
+  let positions, velocities, targets = new Map(), hover = '', focus = '', pointer = null;
+  let colours = [], dark = true, resizeFrame = 0, starting = false;
+  let maskBounds, drawBounds;
+
+  const vertex = `
+    attribute vec3 a_position;
+    uniform vec2 u_size, u_origin;
+    uniform float u_time, u_dpr;
+    varying float v_mix, v_alpha;
+    void main() {
+      vec2 p = (a_position.xy - u_origin) / u_size;
+      gl_Position = vec4(p.x * 2.0 - 1.0, 1.0 - p.y * 2.0, 0.0, 1.0);
+      float shimmer = sin(u_time * 1.7 + a_position.z * 38.0);
+      gl_PointSize = u_dpr * (1.65 + 0.4 * shimmer);
+      v_mix = clamp(p.x * 0.8 + a_position.z * 0.2, 0.0, 1.0);
+      v_alpha = 0.78 + 0.16 * shimmer;
+    }`;
+  const fragment = `
+    precision mediump float;
+    uniform vec3 u_accent, u_strong;
+    varying float v_mix, v_alpha;
+    void main() {
+      float d = length(gl_PointCoord - vec2(0.5));
+      float glow = 1.0 - smoothstep(0.16, 0.5, d);
+      gl_FragColor = vec4(mix(u_accent, u_strong, v_mix), glow * v_alpha);
+    }`;
+
+  function compile(type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source); gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) { gl.deleteShader(shader); return null; }
+    return shader;
+  }
+  function initGL() {
+    try {
+      gl = canvas.getContext('webgl', { alpha:true, antialias:false, powerPreference:'low-power' });
+      if (!gl) return false;
+      const vs = compile(gl.VERTEX_SHADER, vertex), fs = compile(gl.FRAGMENT_SHADER, fragment);
+      if (!vs || !fs) return false;
+      program = gl.createProgram(); gl.attachShader(program, vs); gl.attachShader(program, fs);
+      gl.linkProgram(program); gl.deleteShader(vs); gl.deleteShader(fs);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
+      gl.useProgram(program); buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      position = gl.getAttribLocation(program, 'a_position');
+      gl.enableVertexAttribArray(position); gl.vertexAttribPointer(position, 3, gl.FLOAT, false, 0, 0);
+      uniforms = Object.fromEntries(['u_size','u_origin','u_time','u_dpr','u_accent','u_strong']
+        .map(key => [key, gl.getUniformLocation(program, key)]));
+      gl.clearColor(0,0,0,0); gl.enable(gl.BLEND);
+      readColours(); return true;
+    } catch (_) { return false; }
+  }
+  function readColours() {
+    const style = getComputedStyle(document.documentElement);
+    const sample = document.createElement('canvas'); sample.width = sample.height = 1;
+    const ctx = sample.getContext('2d', { willReadFrequently:true });
+    colours = ['--accent','--accent-strong'].map(key => {
+      ctx.clearRect(0,0,1,1); ctx.fillStyle = style.getPropertyValue(key).trim();
+      ctx.fillRect(0,0,1,1);
+      return new Float32Array(Array.from(ctx.getImageData(0,0,1,1).data).slice(0,3).map(v => v/255));
+    });
+    dark = document.documentElement.dataset.theme === 'dark';
+  }
+  function maskPoints(draw, n, seed) {
+    const mask = document.createElement('canvas');
+    mask.width = maskBounds.width; mask.height = maskBounds.height;
+    const ctx = mask.getContext('2d', { willReadFrequently:true });
+    ctx.translate(-maskBounds.x,-maskBounds.y);
+    draw(ctx);
+    const data = ctx.getImageData(0,0,mask.width,mask.height).data, pixels = [];
+    for (let i=3; i<data.length; i+=4) if (data[i]>90) pixels.push((i-3)/4);
+    if (!pixels.length) return null;
+    const result = new Float32Array(n*2);
+    for (let i=0; i<n; i++) {
+      // A deterministic spread avoids rebuilding a visibly different name on resize.
+      const p = pixels[Math.floor(seed[i]*pixels.length)];
+      result[i*2] = p % mask.width + maskBounds.x + .5;
+      result[i*2+1] = Math.floor(p/mask.width) + maskBounds.y + .5;
+    }
+    return result;
+  }
+  function drawIcon(ctx, svg, rect, heroRect) {
+    const size = Math.min(160, rect.width, rect.height*1.8);
+    ctx.save();
+    ctx.translate(rect.left-heroRect.left+(rect.width-size)/2, rect.top-heroRect.top+(rect.height-size)/2);
+    ctx.scale(size/24,size/24); ctx.strokeStyle='white'; ctx.lineWidth=1.5;
+    ctx.lineCap='round'; ctx.lineJoin='round';
+    for (const shape of svg.children) {
+      ctx.save();
+      const rotation = shape.getAttribute('transform')?.match(/rotate\(([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\)/);
+      if (rotation) {
+        const [,angle,x,y] = rotation.map(Number);
+        ctx.translate(x,y); ctx.rotate(angle*Math.PI/180); ctx.translate(-x,-y);
+      }
+      const tag = shape.tagName.toLowerCase();
+      if (tag==='path') ctx.stroke(new Path2D(shape.getAttribute('d')));
+      else if (tag==='ellipse' || tag==='circle') {
+        ctx.beginPath();
+        ctx.ellipse(+shape.getAttribute('cx'), +shape.getAttribute('cy'),
+          +(shape.getAttribute('rx') || shape.getAttribute('r')),
+          +(shape.getAttribute('ry') || shape.getAttribute('r')), 0,0,Math.PI*2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  function rebuild() {
+    resizeFrame = 0;
+    if (!ready) return;
+    const hr = hero.getBoundingClientRect(), nr = heading.getBoundingClientRect();
+    width = hr.width; height = hr.height;
+    if (!width || !height || !nr.width || !nr.height) return;
+    dpr = Math.min(devicePixelRatio || 1, 1.5);
+    // Limit the composited surface to the name and the space needed for a burst.
+    const left=Math.max(0,nr.left-hr.left-48), top=Math.max(0,nr.top-hr.top-48);
+    drawBounds={x:left,y:top,width:Math.min(width-left,nr.right-hr.left+48-left),
+      height:Math.min(height-top,nr.bottom-hr.top+48-top)};
+    Object.assign(canvas.style,{left:left+'px',top:top+'px',right:'auto',bottom:'auto',
+      width:drawBounds.width+'px',height:drawBounds.height+'px'});
+    canvas.width = Math.round(drawBounds.width*dpr); canvas.height = Math.round(drawBounds.height*dpr);
+    gl.viewport(0,0,canvas.width,canvas.height);
+    count = innerWidth < 720 ? 2000 : 6000;
+    const seed = new Float32Array(count);
+    for (let i=0;i<count;i++) seed[i]=Math.random();
+    const style=getComputedStyle(heading);
+    maskBounds={x:Math.floor(nr.left-hr.left)-4,y:Math.floor(nr.top-hr.top)-4,
+      width:Math.ceil(nr.width)+8,height:Math.ceil(nr.height)+8};
+    const name = maskPoints(ctx => {
+      ctx.fillStyle='white'; ctx.textBaseline='alphabetic';
+      ctx.font=`${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      if ('fontStretch' in ctx) ctx.fontStretch='expanded';
+      if ('letterSpacing' in ctx) ctx.letterSpacing=style.letterSpacing;
+      const node=heading.firstChild;
+      if (!node || node.nodeType!==Node.TEXT_NODE) return;
+      const range=document.createRange(), metrics=ctx.measureText('S');
+      const ascent=metrics.fontBoundingBoxAscent || parseFloat(style.fontSize)*.85;
+      for (let i=0;i<node.length;i++) {
+        range.setStart(node,i); range.setEnd(node,i+1);
+        const r=range.getBoundingClientRect();
+        if (r.width) ctx.fillText(node.textContent[i],r.left-hr.left,r.top-hr.top+ascent);
+      }
+    }, count, seed);
+    if (!name) { targets.clear(); sync(); return; }
+    targets = new Map([['',name]]);
+    for (const badge of badges) {
+      const svg=badge.querySelector('svg');
+      if (!svg) continue;
+      const icon=maskPoints(ctx=>drawIcon(ctx,svg,nr,hr),count,seed);
+      if (icon) targets.set(badge.title,icon);
+    }
+    positions=new Float32Array(count*3); velocities=new Float32Array(count*2);
+    for (let i=0;i<count;i++) {
+      positions[i*3]=name[i*2]; positions[i*3+1]=name[i*2+1]; positions[i*3+2]=seed[i];
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER,buffer); gl.bufferData(gl.ARRAY_BUFFER,positions,gl.DYNAMIC_DRAW);
+    sync();
+  }
+  function scheduleResize() {
+    if (!resizeFrame) resizeFrame=requestAnimationFrame(rebuild);
+  }
+  function setActive(on) {
+    if (active===on) return;
+    active=on;
+    hero.classList.toggle('particles-active',on);
+    hero.classList.toggle('shader-ready',on);
+    if (monogram) monogram.setAttribute('aria-disabled',String(!on));
+    if (window.heroShaderActive!==on) {
+      window.heroShaderActive=on; dispatchEvent(new Event('shader-state'));
+    }
+  }
+  function draw(now) {
+    frame=0;
+    if (!ready || !visible || document.hidden || reduced.matches || forced.matches ||
+        document.documentElement.classList.contains('hacker') || !targets.size) { setActive(false); return; }
+    const dt=last ? Math.min(2,(now-last)/16.67) : 1; last=now;
+    const target=targets.get(hover || focus) || targets.get('');
+    const radius=75, damping=Math.pow(.82,dt);
+    for (let i=0;i<count;i++) {
+      const p=i*3, v=i*2;
+      let x=positions[p], y=positions[p+1], vx=velocities[v], vy=velocities[v+1];
+      vx+=(target[v]-x)*.065*dt; vy+=(target[v+1]-y)*.065*dt;
+      if (pointer) {
+        const dx=x-pointer.x, dy=y-pointer.y, dist=Math.hypot(dx,dy);
+        if (dist<radius && dist>.01) {
+          const force=(1-dist/radius)**2*5*dt;
+          vx+=dx/dist*force; vy+=dy/dist*force;
+        }
+      }
+      vx*=damping;vy*=damping;x+=vx*dt;y+=vy*dt;
+      positions[p]=x;positions[p+1]=y;velocities[v]=vx;velocities[v+1]=vy;
+    }
+    gl.useProgram(program); gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+    gl.bufferSubData(gl.ARRAY_BUFFER,0,positions);
+    gl.viewport(0,0,canvas.width,canvas.height); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.blendFuncSeparate(gl.SRC_ALPHA,dark?gl.ONE:gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniform2f(uniforms.u_size,drawBounds.width,drawBounds.height);
+    gl.uniform2f(uniforms.u_origin,drawBounds.x,drawBounds.y);
+    gl.uniform1f(uniforms.u_time,now/1000);gl.uniform1f(uniforms.u_dpr,dpr);
+    gl.uniform3fv(uniforms.u_accent,colours[0]);gl.uniform3fv(uniforms.u_strong,colours[1]);
+    gl.drawArrays(gl.POINTS,0,count);
+    setActive(true);
+    frame=requestAnimationFrame(draw);
+  }
+  function sync() {
+    if (frame) cancelAnimationFrame(frame);
+    frame=0;last=0;
+    const run=ready && visible && !document.hidden && !reduced.matches && !forced.matches &&
+      !document.documentElement.classList.contains('hacker') && targets.size;
+    if (run) frame=requestAnimationFrame(draw);
+    else setActive(false);
+  }
+  for (const badge of badges) {
+    badge.tabIndex=0;badge.setAttribute('role','img');badge.setAttribute('aria-label',badge.title);
+    badge.addEventListener('pointerenter',()=>{hover=badge.title;});
+    badge.addEventListener('pointerleave',()=>{hover='';});
+    badge.addEventListener('focus',()=>{focus=badge.title;});
+    badge.addEventListener('blur',()=>{focus='';});
+  }
+  function updatePointer(e) {
+    const r=hero.getBoundingClientRect();pointer={x:e.clientX-r.left,y:e.clientY-r.top};
+  }
+  hero.addEventListener('pointermove',updatePointer,{passive:true});
+  hero.addEventListener('pointerdown',updatePointer,{passive:true});
+  hero.addEventListener('pointerleave',()=>{pointer=null;});
+  hero.addEventListener('pointerup',e=>{if(e.pointerType==='touch') pointer=null;});
+  hero.addEventListener('pointercancel',()=>{pointer=null;});
+  monogram?.addEventListener('click',()=>{
+    if (!active) return;
+    const r=heading.getBoundingClientRect(), h=hero.getBoundingClientRect();
+    const cx=r.left-h.left+r.width/2,cy=r.top-h.top+r.height/2;
+    for (let i=0;i<count;i++) {
+      const dx=positions[i*3]-cx,dy=positions[i*3+1]-cy,dist=Math.hypot(dx,dy)||1;
+      const force=8+Math.random()*13;
+      velocities[i*2]=dx/dist*force;velocities[i*2+1]=dy/dist*force;
+    }
+  });
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;sync();});
+  canvas.addEventListener('webglcontextrestored',()=>{ready=initGL();if(ready) rebuild();});
+  function start() {
+    if (!ready && !starting && !reduced.matches && !forced.matches && 'IntersectionObserver' in window) {
+      // Wait for a rendering frame before allocating a GPU context.
+      starting=true;
+      requestAnimationFrame(()=>{
+        starting=false;
+        if (reduced.matches || forced.matches || document.hidden) return;
+        ready=initGL();
+        if (ready) rebuild();
+        sync();
+      });
+    }
+    sync();
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();}).observe(hero);
+  }
+  if ('ResizeObserver' in window) {
+    const observer=new ResizeObserver(scheduleResize);observer.observe(hero);observer.observe(heading);
+  } else addEventListener('resize',scheduleResize);
+  new MutationObserver(()=>{if(ready) readColours();sync();}).observe(document.documentElement,
+    {attributes:true,attributeFilter:['data-theme','data-accent','class']});
+  document.addEventListener('visibilitychange',()=>{if(!ready) start(); else sync();});
+  reduced.addEventListener('change',start);forced.addEventListener('change',start);
+  document.fonts?.ready.then(scheduleResize);
+  document.fonts?.addEventListener('loadingdone',scheduleResize);
+  start();
+})();
+
   </script>
 </body>
 </html>

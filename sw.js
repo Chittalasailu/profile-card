@@ -1,5 +1,5 @@
 // Bump the version when publishing changed app files.
-const VERSION = 'sailu-profile-v2';
+const VERSION = 'sailu-profile-v3';
 const APP = VERSION + '-app';
 const REMOTE = VERSION + '-remote';
 const API = VERSION + '-api';
@@ -64,6 +64,9 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  // Model files and the optional Transformers module use their own browser cache.
+  if (url.hostname === 'huggingface.co' || url.hostname.endsWith('.huggingface.co') ||
+      url.hostname.endsWith('.hf.co') || url.hostname === 'cdn.jsdelivr.net') return;
   if (url.origin === 'https://api.github.com') {
     event.respondWith((async () => {
       const cache = await caches.open(API);

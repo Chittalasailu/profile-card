@@ -22,7 +22,7 @@ A responsive profile and portfolio page for Sailu Chittala, Software Engineer ·
 2. Double-click `index.html` to open it in your browser.
 3. Use the theme button, skill chips and Copy Email button to try the interactions.
 
-No installation, build step or JavaScript libraries are required. Internet access is needed for the Google Fonts, hosted portrait and external links. System fonts and the SC initials appear if the fonts or portrait cannot load.
+No installation or build step is required. The optional semantic assistant downloads Transformers.js and its model on first opening Ask me. Internet access is also needed for Google Fonts, the hosted portrait and external links. System fonts and the SC initials appear if the fonts or portrait cannot load.
 
 ## Testing
 
@@ -117,7 +117,7 @@ Scaled the typography and layout to match the portfolio, with a wider Archivo na
 
 ## Interactive enhancements
 
-- **WebGL hero:** A hand-written fragment shader uses four octaves of flowing noise and a gently interpolated pointer position. Resolution is capped at 1.5× and reduced on mobile. The shader pauses off-screen and in hidden tabs. CSS aurora and the constellation canvas remain available when WebGL or motion is unavailable. The constellation animation pauses while the shader runs.
+- **WebGL hero:** The hero now renders the heading as interactive points. See the particle system notes below. The CSS aurora and constellation remain available as fallbacks.
 - **Theme transition:** The theme button uses the View Transitions API to expand a circle from the button. Unsupported browsers and reduced-motion users get an immediate switch. The saved theme is applied before paint.
 - **Command palette:** Open with Ctrl/⌘+K or the top-bar button. Type to fuzzy-filter actions, use arrow keys to select, Enter to run and Esc to close. The dialog traps focus and returns it to the trigger.
 - **Terminal:** Type `help` to list the local, read-only portfolio commands. Up/down recalls history and Tab completes commands. A whoami demo runs once on first view. Commands do not execute a system shell.
@@ -125,7 +125,7 @@ Scaled the typography and layout to match the portfolio, with a wider Archivo na
 - **Accents:** Pink, Violet and Cyan swatches update theme tokens, the shader and the constellation. The selection is saved in local storage. Light-theme shades are darkened for readable text.
 - **Shortcuts:** `?` shows the shortcut list, `T` switches theme, `G` then `P` opens projects and `/` focuses the terminal. Single-key shortcuts are ignored while typing.
 
-The page remains a single HTML file with browser APIs only. GitHub data requires an internet connection and may be unavailable due to API rate limits. Reduced-motion preferences disable animated effects and keep the content usable.
+The page is served from the repository root. The particle renderer and optional model worker are embedded in index.html. GitHub data requires an internet connection and may be unavailable due to API rate limits. Reduced-motion preferences disable animated effects and keep the content usable.
 
 ### Verification
 
@@ -135,7 +135,7 @@ Earlier Chrome checks above cover the original layout and interactions. The new 
 
 - **Skills globe:** A canvas projects 16 Fibonacci-sphere points with perspective, depth sizing and opacity. Drag with a mouse or touch to rotate; release to let inertia decay. Hover highlights a tag. Technology filters link to the matching projects. Tab into the alternative tag buttons for keyboard access. Reduced motion shows a static globe, and rendering pauses off-screen.
 - **Playground tabs:** Terminal, Ask me and Voice use a roving tab stop. Left/right arrows, Home and End switch tabs. The terminal retains its local commands, history and completion.
-- **Ask me:** On the first question, the page builds chunks from the bio, experience, skills, projects, certifications and contact details. It tokenises text, removes stop words, lightly stems words and calculates TF-IDF vectors. Cosine similarity ranks the chunks. Up to two matching excerpts are returned with section links. Queries below the similarity threshold receive an explicit no-information response. No generated facts or external model calls are involved.
+- **Ask me:** On the first question, the page builds chunks from the bio, experience, skills, projects, certifications and contact details. It tokenises text, removes stop words, lightly stems words and calculates TF-IDF vectors. Cosine similarity ranks the chunks. Up to two matching excerpts are returned with section links. Queries below the similarity threshold receive an explicit no-information response. This remains the automatic fallback when semantic AI is disabled or unavailable.
 - **Voice:** Click Start listening to opt in. The browser's speech recognition API maps recognised phrases to existing navigation, theme, accent and contact controls. Unsupported browsers disable the microphone. Speech processing may use the browser vendor's online service.
 - **GitHub activity:** When the activity panel enters view, it requests up to 100 public events and caches them for 30 minutes in session storage. The SVG shows a 13-by-7 grid covering 90 days plus one outside-window cell. Arrow keys move between cells. This is a view of returned events, and may be incomplete when GitHub limits the response.
 - **Share:** The dialog generates a QR code locally, copies the profile link, downloads a vCard and offers native sharing when available. The encoder uses QR version 4, byte mode, error correction M, two Reed–Solomon blocks and mask 0. It draws a four-module white quiet zone and uses a dark accent ink for contrast. It supports payloads up to 62 bytes.
@@ -146,3 +146,15 @@ Earlier Chrome checks above cover the original layout and interactions. The new 
 ### Verification of the latest additions
 
 All inline scripts passed JavaScript syntax checks. The QR matrix dimensions, finder pattern and Reed–Solomon parity syndromes passed local checks. Browser-based QR scanning, speech permissions, live API responses, print pagination, GPU rendering and screen-reader behavior remain to be verified. The new mobile and keyboard layouts were reviewed in CSS and JavaScript.
+
+## Semantic assistant and particle hero
+
+- **Semantic AI:** Opening Ask me loads the pinned Transformers.js 3.7.2 ES module in an embedded Web Worker and the quantized `Xenova/all-MiniLM-L6-v2` feature extractor. The worker prefers WebGPU and retries with WASM if necessary. Download progress appears in the panel. The model is approximately 23 MB; actual transfer size can vary. Transformers.js uses the browser cache for model files. Page content is split into short chunks and embedded once using normalized mean pooling. Questions are embedded locally and ranked by cosine similarity. The top matches are shown with source links and a confidence label. Low scores return the no-information response. No question or page text is sent to a server. The module and model files require an initial network download. If loading fails or the browser is offline, the existing TF-IDF engine answers instead. Add `?ai=off` to force keyword mode.
+- **Particle hero:** The embedded renderer samples the heading and badge SVGs into target points. A raw WebGL shader draws approximately 6,000 points on desktop and 2,000 on mobile. Typed arrays simulate damped springs, pointer repulsion and the monogram burst. Hovering or focusing a badge changes the target shape. The real heading remains in the accessibility tree. Pixel density is capped at 1.5×, and rendering pauses off-screen and in hidden tabs. Reduced motion, forced colours and unavailable WebGL retain the static heading and CSS aurora.
+- **Offline updates:** Service worker v3 precaches the page containing the renderer and worker. Navigations are network-first with a four-second timeout, local assets use stale-while-revalidate, and fonts and the portrait use cache-first. Updates wait for the Reload action. Model files are excluded from the service worker cache.
+
+### Testing the upgrades
+
+`npm test` uses `?ai=off` so routine tests never download the model. Lighthouse also uses this option. The suite checks the keyword indicator, accessible heading and static reduced-motion fallback. To opt into the real model test locally, set `RUN_AI=1` and run `npx playwright test --grep @ai --project=chromium`. The test requires access to the CDN and model host and may take several minutes. It is skipped in CI.
+
+Serve the folder over localhost or HTTPS to use the worker and PWA reliably.
