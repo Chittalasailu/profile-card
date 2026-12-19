@@ -26,14 +26,14 @@ test('theme and accent persist after reload', async ({ page }) => {
   await expect(root).toHaveAttribute('data-accent', 'violet');
 });
 
-for (const [name, count] of [['All', 3], ['React', 2], ['FastAPI', 2], ['PySpark', 1],
+for (const [name, count] of [['All', 9], ['React', 5], ['FastAPI', 4], ['PySpark', 1],
   ['Databricks', 1], ['Scikit-learn', 1]]) {
   test(`filter ${name} and reset`, async ({ page }) => {
     const filters = page.locator('#projects .filters');
     await filters.getByRole('button', { name, exact: true }).click();
     await expect(page.locator('.project:visible')).toHaveCount(count);
     if (name !== 'All') await filters.getByRole('button', { name, exact: true }).click();
-    await expect(page.locator('.project:visible')).toHaveCount(3);
+    await expect(page.locator('.project:visible')).toHaveCount(9);
     await expect(filters.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true');
   });
 }

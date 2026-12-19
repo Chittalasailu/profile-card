@@ -158,3 +158,25 @@ All inline scripts passed JavaScript syntax checks. The QR matrix dimensions, fi
 `npm test` uses `?ai=off` so routine tests never download the model. Lighthouse also uses this option. The suite checks the keyword indicator, accessible heading and static reduced-motion fallback. To opt into the real model test locally, set `RUN_AI=1` and run `npx playwright test --grep @ai --project=chromium`. The test requires access to the CDN and model host and may take several minutes. It is skipped in CI.
 
 Serve the folder over localhost or HTTPS to use the worker and PWA reliably.
+
+## Long-form portfolio
+
+The sticky section navigation highlights the current section while scrolling. About
+includes the profile and quick facts, followed by the count-up band, expanded
+FOSSEE experience, six featured case studies and three other projects. The
+existing skill filters apply to all nine project cards.
+
+The skills section includes the globe, proficiency rings and a grouped
+“Where I used it” grid. Education uses a timeline, and certifications include
+dates, issuers and verification links where supplied. Activities and Contact
+complete the page. The contact form validates locally and opens a prefilled
+email in the visitor’s email application. It stores nothing.
+
+The command palette links to the new sections. Terminal commands include
+`about`, `education`, `contact` and `projects --all`. Both assistant engines
+index the expanded content, including education and project case studies.
+Print styles retain the portfolio information and hide the navigation and form.
+
+The Playwright suite checks section navigation, case-study disclosure,
+contact validation and mailto generation, count-up values, responsive
+overflow and assistant retrieval of the CGPA.
