@@ -1,5 +1,8 @@
 # Sailu Chittala — Personal Profile
 
+[![CI](https://github.com/Chittalasailu/profile-card/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Chittalasailu/profile-card/actions/workflows/ci.yml)
+[![Lighthouse CI](https://github.com/Chittalasailu/profile-card/actions/workflows/lighthouse.yml/badge.svg?branch=main)](https://github.com/Chittalasailu/profile-card/actions/workflows/lighthouse.yml)
+
 A responsive profile and portfolio page for Sailu Chittala, Software Engineer · Backend, AI & Data. The page is implemented in `index.html`, with optional PWA files for offline use and installation.
 
 ## Features
@@ -23,7 +26,40 @@ No installation, build step or JavaScript libraries are required. Internet acces
 
 ## Testing
 
+Install Node 20 and run:
+
+```sh
+npm ci
+npx playwright install
+npm test
+```
+
+`npm test` runs the end-to-end suite across Chromium, Firefox, WebKit, Pixel 7 and iPhone 13, followed by axe on desktop and mobile in both themes. GitHub responses and remote visual assets are mocked. The suites cover navigation, persistence, filters, terminal, assistant, sharing, keyboard controls, responsive overflow and the built-in checks. Voice and WebGL checks skip with a reason when unsupported.
+
+Use `npm run test:e2e` or `npm run test:axe` for individual suites. Open the HTML report with `npm run test:report`. On Linux, install browser dependencies with `npx playwright install --with-deps`.
+
+Run `npm run lhci` for three desktop Lighthouse runs. The assertions require performance 0.90, accessibility 0.95, best practices 0.95 and SEO 0.95. Reports upload to Lighthouse temporary public storage. CI runs these checks on pushes and pull requests to main. GitHub Pages deployment remains on the main branch root.
+
 Open `index.html?test=1` to run the built-in browser checks. A floating panel reports each result and the total. The suite checks theme and accent storage, project filtering and reset, the palette, terminal, assistant, vCard, QR canvas, Konami mode and overflow at the current viewport. It restores the original theme, accent and filter after running. Storage restrictions can cause persistence checks to fail.
+
+Open `?debug=1` to show live LCP, CLS, approximate INP, FPS and available JS heap metrics. Core Web Vitals use the good, needs-improvement and poor thresholds. FPS uses a local heuristic and heap has no standard threshold. Close the panel to stop its observers.
+
+### Project structure
+
+```text
+index.html                  Page, styles, scripts and built-in checks
+sw.js                       Offline caching and update flow
+manifest.webmanifest        PWA manifest
+icon-192.png, icon-512.png    PWA icons
+package.json                Development scripts and dependencies
+package-lock.json           Reproducible dependency lock
+playwright.config.js        Browser projects and local server
+lighthouserc.json            Lighthouse CI thresholds
+tests/fixtures.js           Mocked API and visual assets
+tests/e2e/                  End-to-end tests
+tests/axe/                  Accessibility audits
+.github/workflows/         CI and reusable Lighthouse workflows
+```
 
 For PWA testing, serve this folder from localhost, for example with `python -m http.server 8000`, then open `http://localhost:8000/?test=1`. Install app appears only when the browser offers installation. Service workers require HTTPS or localhost and do not run from `file://`.
 

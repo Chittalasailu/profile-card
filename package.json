@@ -1,0 +1,19 @@
+{
+  "name": "sailu-profile-card",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "serve": "http-server . -p 4173 -c-1",
+    "test": "npm run test:e2e && npm run test:axe",
+    "test:e2e": "playwright test --grep-invert @axe",
+    "test:axe": "playwright test --grep @axe --project=chromium --project=\"Mobile Chrome\"",
+    "test:report": "playwright show-report",
+    "lhci": "lhci autorun"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@axe-core/playwright": "^4.10.2",
+    "@lhci/cli": "^0.15.1",
+    "http-server": "^14.1.1"
+  }
+}

@@ -498,7 +498,7 @@
         <button type="button" data-colour="cyan" aria-label="Cyan accent" aria-pressed="false"></button>
       </div>
       <div class="actions">
-        <button class="button palette-trigger" id="palette-trigger" type="button" aria-label="Open command palette" aria-haspopup="dialog">⌘K</button>
+        <button class="button palette-trigger" id="palette-trigger" type="button" aria-label="⌘K — Open command palette" aria-haspopup="dialog">⌘K</button>
         <button class="button" id="install-app" type="button" hidden>Install app</button>
         <button class="button round" id="theme" type="button" aria-label="Switch theme"><svg aria-hidden="true" viewBox="0 0 24 24"><path id="theme-path" d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z"/></svg></button>
         <a class="button primary" href="https://chittalasailu.github.io/assets/Sailu_Chittala_Resume.pdf" target="_blank" rel="noopener noreferrer">Resume <svg aria-hidden="true" viewBox="0 0 48 48"><use href="#i-external"/></svg></a>
@@ -2312,6 +2312,81 @@
         }
         setTimeout(run,100);
       },{once:true});
+    }
+  </script>
+  <script>
+    // Opt-in developer metrics. The normal page creates no observers or overlay.
+    if (new URLSearchParams(location.search).get('debug') === '1') {
+      (() => {
+        const panel=document.createElement('aside');
+        panel.setAttribute('aria-label','Developer performance metrics');
+        panel.style.cssText='position:fixed;right:12px;top:12px;z-index:20;width:min(280px,calc(100% - 24px));padding:12px;border:1px solid #777;border-radius:10px;background:#111;color:#fff;font:13px/1.5 monospace;box-shadow:0 3px 12px #0005';
+        const title=document.createElement('strong');title.textContent='Performance';
+        const close=document.createElement('button');close.type='button';close.textContent='Close';
+        close.style.cssText='float:right;background:#222;color:#fff;border:1px solid #aaa;border-radius:4px;padding:3px 8px';
+        const list=document.createElement('dl');list.style.cssText='display:grid;grid-template-columns:1fr auto;gap:4px;margin:10px 0 0';
+        panel.append(title,close,list);document.body.appendChild(panel);
+        const metrics={LCP:null,CLS:0,INP:null,FPS:null,Heap:null};
+        const rows={};
+        Object.keys(metrics).forEach(key=>{
+          const label=document.createElement('dt'),value=document.createElement('dd');
+          label.textContent=key;value.textContent='—';value.style.margin='0';
+          list.append(label,value);rows[key]=value;
+        });
+        const observers=[], interactions=new Map();
+        let sessionStart=0, sessionLast=0, sessionValue=0;
+        function observe(type,callback,options={}) {
+          if (!('PerformanceObserver' in window) || !PerformanceObserver.supportedEntryTypes.includes(type)) return;
+          try {
+            const observer=new PerformanceObserver(list=>list.getEntries().forEach(callback));
+            observer.observe({type,buffered:true,...options});observers.push(observer);
+          } catch (_) {}
+        }
+        observe('largest-contentful-paint',entry=>{metrics.LCP=entry.startTime;});
+        observe('layout-shift',entry=>{
+          if(entry.hadRecentInput) return;
+          if(!sessionStart || entry.startTime-sessionLast>1000 || entry.startTime-sessionStart>5000) {
+            sessionStart=entry.startTime;sessionValue=0;
+          }
+          sessionLast=entry.startTime;sessionValue+=entry.value;
+          metrics.CLS=Math.max(metrics.CLS,sessionValue);
+        });
+        observe('event',entry=>{
+          if(!entry.interactionId) return;
+          interactions.set(entry.interactionId,Math.max(interactions.get(entry.interactionId)||0,entry.duration));
+          const durations=[...interactions.values()].sort((a,b)=>b-a);
+          metrics.INP=durations[Math.min(durations.length-1,Math.floor(durations.length/50))];
+        },{durationThreshold:16});
+        let frames=0, since=performance.now(), frame=0;
+        function tick(now) {
+          frames++;
+          if(now-since>=1000) {metrics.FPS=frames*1000/(now-since);frames=0;since=now;}
+          frame=requestAnimationFrame(tick);
+        }
+        function quality(key,value) {
+          const limits={LCP:[2500,4000],CLS:[.1,.25],INP:[200,500]};
+          if(value===null) return '';
+          if(key==='FPS') return value>=55?'good':value>=30?'needs':'poor';
+          if(!limits[key]) return '';
+          return value<=limits[key][0]?'good':value<=limits[key][1]?'needs':'poor';
+        }
+        function render() {
+          metrics.Heap=performance.memory?.usedJSHeapSize ? performance.memory.usedJSHeapSize/1048576 : null;
+          for(const [key,value] of Object.entries(metrics)) {
+            const row=rows[key], grade=quality(key,value);
+            row.textContent=value===null?'—':key==='CLS'?value.toFixed(3):
+              key==='FPS'?Math.round(value)+' fps':key==='Heap'?value.toFixed(1)+' MB':Math.round(value)+' ms';
+            row.style.color=grade==='good'?'#86efac':grade==='needs'?'#fde047':grade==='poor'?'#fda4af':'#fff';
+            row.title=grade==='needs'?'Needs improvement':grade;
+          }
+        }
+        frame=requestAnimationFrame(tick);
+        const interval=setInterval(render,1000);render();
+        close.addEventListener('click',()=>{
+          cancelAnimationFrame(frame);clearInterval(interval);
+          observers.forEach(observer=>observer.disconnect());panel.remove();
+        });
+      })();
     }
   </script>
 </body>
