@@ -1,6 +1,6 @@
 # Sailu Chittala — Personal Profile
 
-A responsive, single-file profile and portfolio page for Sailu Chittala, Software Engineer · Backend, AI & Data. The page includes a professional introduction, experience, technical skills and featured projects.
+A responsive profile and portfolio page for Sailu Chittala, Software Engineer · Backend, AI & Data. The page is implemented in `index.html`, with optional PWA files for offline use and installation.
 
 ## Features
 
@@ -20,6 +20,26 @@ A responsive, single-file profile and portfolio page for Sailu Chittala, Softwar
 3. Use the theme button, skill chips and Copy Email button to try the interactions.
 
 No installation, build step or JavaScript libraries are required. Internet access is needed for the Google Fonts, hosted portrait and external links. System fonts and the SC initials appear if the fonts or portrait cannot load.
+
+## Testing
+
+Open `index.html?test=1` to run the built-in browser checks. A floating panel reports each result and the total. The suite checks theme and accent storage, project filtering and reset, the palette, terminal, assistant, vCard, QR canvas, Konami mode and overflow at the current viewport. It restores the original theme, accent and filter after running. Storage restrictions can cause persistence checks to fail.
+
+For PWA testing, serve this folder from localhost, for example with `python -m http.server 8000`, then open `http://localhost:8000/?test=1`. Install app appears only when the browser offers installation. Service workers require HTTPS or localhost and do not run from `file://`.
+
+The worker uses network-first navigation with a four-second timeout and saves successful page responses for offline fallback. Manifest and icon requests use stale-while-revalidate. Fonts and the portrait use cache-first, while GitHub requests remain network-first. Offline assets and GitHub data depend on successful earlier requests.
+
+An installed update waits for the user. The page shows a reload toast, sends `SKIP_WAITING` when Reload is selected and reloads once after the controller changes. Activation removes old `sailu-profile-` caches. Bump the version in `sw.js` when publishing changed app files. Test mode also checks registration and whether the page is controlled.
+
+### Deployable files
+
+- `index.html` — page, styles, scripts and test harness
+- `manifest.webmanifest` — installation metadata
+- `sw.js` — offline cache and network-first GitHub responses
+- `icon-192.png` and `icon-512.png` — app icons
+- `README.md` — project documentation
+
+The hero font stylesheet is preloaded, and the worker attempts to cache its Latin font files during installation. Lighthouse scores depend on hosting, network and browser conditions. Run Lighthouse against the served production page to measure them.
 
 ## Manual testing
 

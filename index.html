@@ -4,6 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sailu Chittala | Software Engineer</title>
+  <meta name="description" content="Sailu Chittala is a software engineer building backend, AI and data systems. Explore experience, skills and featured projects.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sailu Chittala | Software Engineer">
+  <meta property="og:description" content="Explore Sailu Chittala's software engineering experience, skills and projects.">
+  <meta property="og:image" content="https://chittalasailu.github.io/assets/img/sailu-chittala.webp">
+  <meta property="og:url" content="https://chittalasailu.github.io/profile-card/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sailu Chittala | Software Engineer">
+  <meta name="twitter:description" content="Explore Sailu Chittala's software engineering experience, skills and projects.">
+  <meta name="twitter:image" content="https://chittalasailu.github.io/assets/img/sailu-chittala.webp">
+  <meta name="theme-color" content="#ff4fa3">
+  <link rel="canonical" href="https://chittalasailu.github.io/profile-card/">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23000000'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial,sans-serif' font-weight='bold' font-size='32' fill='%23ff4fa3'%3ESC%3C/text%3E%3C/svg%3E">
   <script>
     // Set the theme before CSS and content are painted. Dark is the default.
     let savedTheme;
@@ -16,6 +30,8 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Preload the variable Archivo stylesheet used for the hero's 800 and 650 weights. -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <style>
     /* Theme tokens */
@@ -395,6 +411,17 @@
     .hacker .primary { background:#55ee55 !important; color:#000 !important; }
     .hacker .aurora { display:none; }
     #rain { position:fixed; inset:0; width:100%; height:100%; z-index:5; pointer-events:none; opacity:.22; }
+    .test-panel {
+      position:fixed; right:12px; bottom:12px; z-index:20; width:min(360px,calc(100% - 24px));
+      max-height:min(70vh,600px); overflow:auto; padding:1rem; border:1px solid var(--rule-strong);
+      border-radius:12px; background:var(--surface); color:var(--ink); box-shadow:var(--shadow-card);
+      font:14px/1.5 "IBM Plex Mono",ui-monospace,monospace;
+    }
+    .test-panel h2 { font-size:1.15rem; margin:0; }
+    .test-panel ul { padding-left:1.2rem; }
+    .test-pass { color:var(--ink-2); }
+    .test-fail { color:var(--accent-strong); font-weight:700; }
+    #update-toast { display:flex; align-items:center; gap:.75rem; bottom:4.5rem; }
     @media print {
       @page { size:A4; margin:10mm; }
       :root, :root[data-theme], :root[data-accent], :root.hacker {
@@ -472,6 +499,7 @@
       </div>
       <div class="actions">
         <button class="button palette-trigger" id="palette-trigger" type="button" aria-label="Open command palette" aria-haspopup="dialog">⌘K</button>
+        <button class="button" id="install-app" type="button" hidden>Install app</button>
         <button class="button round" id="theme" type="button" aria-label="Switch theme"><svg aria-hidden="true" viewBox="0 0 24 24"><path id="theme-path" d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z"/></svg></button>
         <a class="button primary" href="https://chittalasailu.github.io/assets/Sailu_Chittala_Resume.pdf" target="_blank" rel="noopener noreferrer">Resume <svg aria-hidden="true" viewBox="0 0 48 48"><use href="#i-external"/></svg></a>
       </div>
@@ -497,7 +525,7 @@
         <div class="photo-wrap">
           <div class="portrait-ring"><div class="photo">
             <span class="initials" id="initials" aria-hidden="true">SC</span>
-            <img id="portrait" src="https://chittalasailu.github.io/assets/img/sailu-chittala.webp" alt="Portrait of Sailu Chittala">
+            <img id="portrait" src="https://chittalasailu.github.io/assets/img/sailu-chittala.webp" alt="Portrait of Sailu Chittala" width="440" height="440" fetchpriority="high">
           </div></div>
           <div class="orbit" aria-hidden="true">
             <span title="Python"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-5 0-5 2-5 5h6v2H5c-3 0-3 7 0 7h3v-4c0-2 2-3 4-3h4c2 0 2-2 2-4s-2-3-6-3Z"/><path d="M12 21c5 0 5-2 5-5h-6v-2h8c3 0 3-7 0-7h-3v4c0 2-2 3-4 3H8c-2 0-2 2-2 4s2 3 6 3Z"/><path d="M10 6h.1M14 18h.1"/></svg></span>
@@ -657,6 +685,10 @@
   </div>
   <button id="back-top" class="button primary back-top" type="button" aria-label="Back to top" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-up"/></svg></button>
   <div id="toast" class="toast" aria-hidden="true" hidden></div>
+  <div id="update-toast" class="toast" hidden>
+    <span role="status" aria-live="polite">A new version is available</span>
+    <button class="button" id="update-reload" type="button">Reload</button>
+  </div>
   <div id="copy-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <dialog id="palette" class="overlay-dialog" role="dialog" aria-modal="true" aria-labelledby="palette-title">
     <h2 id="palette-title">Command palette</h2>
@@ -788,7 +820,7 @@
     const canvas = document.getElementById('constellation');
     const ctx = canvas.getContext('2d');
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    let width = 0, height = 0, particles = [], cubes = [], frame = 0, last = 0, clock = 0;
+    let width = 0, height = 0, particles = [], cubes = [], frame = 0, last = 0, clock = 0, canvasColour = '';
     function resizeCanvas() {
       width = innerWidth;
       height = innerHeight;
@@ -814,7 +846,8 @@
       if (!ctx || !width) return;
       clock += dt;
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = getComputedStyle(root).getPropertyValue('--accent').trim();
+      if (!canvasColour || dt === 0) canvasColour = getComputedStyle(root).getPropertyValue('--accent').trim();
+      ctx.fillStyle = canvasColour;
       ctx.strokeStyle = ctx.fillStyle;
       for (const p of particles) {
         p.x = (p.x+p.vx*dt+width)%width;
@@ -846,6 +879,7 @@
     }
     function animate(now) {
       if (document.hidden || motion.matches || window.heroShaderActive) { frame=0; last=0; return; }
+      if (last && now-last<32) { frame=requestAnimationFrame(animate); return; }
       const dt = last ? Math.min((now-last)/16.67, 3) : 0;
       last = now;
       drawFrame(dt);
@@ -1011,6 +1045,10 @@
     syncExtras();
   </script>
   <script>
+    // Defer optional features until the document is ready.
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+
     // Raw WebGL hero. The CSS aurora remains the fallback.
     (() => {
       const hero = document.querySelector('.hero');
@@ -1019,7 +1057,7 @@
       surface.setAttribute('aria-hidden','true');
       hero.prepend(surface);
       const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-      let gl, program, uniforms, visible = false, frame = 0, start = 0, ready = false;
+      let gl, program, uniforms, visible = false, frame = 0, start = 0, lastPaint = 0, ready = false;
       let mouse = [.5,.5], target = [.5,.5], colours = [];
       const vertex = 'attribute vec2 p; void main(){gl_Position=vec4(p,0.,1.);}';
       const fragment = `
@@ -1098,6 +1136,8 @@
       function tick(now) {
         frame=0;
         if (!ready || !visible || document.hidden || reduced.matches) return;
+        if (lastPaint && now-lastPaint<33) {frame=requestAnimationFrame(tick);return;}
+        lastPaint=now;
         if (!start) start=now;
         mouse=mouse.map((v,i)=>v+(target[i]-v)*.045);
         gl.useProgram(program);
@@ -1110,7 +1150,7 @@
       }
       function sync() {
         if (frame) cancelAnimationFrame(frame);
-        frame=0; start=0;
+        frame=0; start=0; lastPaint=0;
         const active=ready && visible && !document.hidden && !reduced.matches &&
           !document.documentElement.classList.contains('hacker');
         hero.classList.toggle('shader-ready',active);
@@ -1159,8 +1199,10 @@
         sync();
       });
     })();
-  </script>
-  <script>
+  
+      } catch (error) { console.warn("Optional feature unavailable", error); }
+      try {
+
     // Theme transitions and saved accent selection.
     (() => {
       const root=document.documentElement, theme=document.getElementById('theme');
@@ -1396,8 +1438,10 @@
         observer.observe(document.getElementById('terminal'));
       }
     })();
-  </script>
-  <script>
+  
+      } catch (error) { console.warn("Optional feature unavailable", error); }
+      try {
+
     // Public GitHub data, cached per browser tab for 30 minutes.
     (() => {
       const panel=document.getElementById('github-data');
@@ -1490,8 +1534,10 @@
       }
       load();
     })();
-  </script>
-  <script>
+  
+      } catch (error) { console.warn("Optional feature unavailable", error); }
+      try {
+
     // Accessible Playground tabs, local retrieval and optional speech recognition.
     (() => {
       const tabs=[...document.querySelectorAll('[role="tab"]')];
@@ -1541,7 +1587,7 @@
         const projects=[...document.querySelectorAll('.project')];
         add('Featured projects: '+projects.map(p=>p.querySelector('h3').textContent).join(', '),'projects-title','Projects');
         projects.forEach(p=>add(p.querySelector('h3').textContent+'. '+p.querySelector('.project-summary').textContent+
-          ' Technologies: '+p.querySelector('.tags').textContent,'projects-title','Projects'));
+          ' Technologies: '+[...p.querySelectorAll('.tags .tag')].map(t=>t.textContent.trim()).join(', '),'projects-title','Projects'));
         document.querySelectorAll('.certs span').forEach(el=>add('Certification: '+el.textContent,'cert-title','Certifications'));
         add('Contact Sailu Chittala by email at chittalasailu02@gmail.com, on GitHub https://github.com/ChittalaSailu or LinkedIn https://linkedin.com/in/chittalasailu. Portfolio: https://chittalasailu.github.io/','name','Profile');
         const docs=chunks.map(c=>({...c,tf:frequencies(tokens(c.text))}));
@@ -1632,8 +1678,10 @@
         document.addEventListener('visibilitychange',()=>{if(document.hidden) stopVoice();});
       }
     })();
-  </script>
-  <script>
+  
+      } catch (error) { console.warn("Optional feature unavailable", error); }
+      try {
+
     // Lazily rendered Fibonacci-sphere technology globe.
     (() => {
       const canvas=document.getElementById('skills-globe'), wrap=canvas.parentElement;
@@ -1764,8 +1812,10 @@
         }).observe(wrap);
       } else {visible=true;init();sync();}
     })();
-  </script>
-  <script>
+  
+      } catch (error) { console.warn("Optional feature unavailable", error); }
+      try {
+
     // Public activity is fetched only when the heatmap comes into view.
     (() => {
       const host=document.getElementById('activity'), ns='http://www.w3.org/2000/svg';
@@ -1852,8 +1902,10 @@
         });observer.observe(host);
       } else load();
     })();
-  </script>
-  <script>
+  
+      } catch (error) { console.warn("Optional feature unavailable", error); }
+      try {
+
     // Profile sharing. Fixed version 4 QR, byte mode, error correction M.
     // Two 32-byte data blocks each receive 18 Reed–Solomon parity bytes.
     (() => {
@@ -1962,11 +2014,17 @@
         try {await copyLink();status.textContent='Link copied!';}
         catch (_) {status.textContent='Copy unavailable. Select the link above.';}
       });
-      document.getElementById('vcard').addEventListener('click',()=>{
-        const card=['BEGIN:VCARD','VERSION:3.0','N:Chittala;Sailu;;;','FN:Sailu Chittala',
+      function makeVcard() {
+        return ['BEGIN:VCARD','VERSION:3.0','N:Chittala;Sailu;;;','FN:Sailu Chittala',
           'TITLE:Software Engineer','EMAIL:chittalasailu02@gmail.com',
           'URL:https://github.com/ChittalaSailu','URL:https://linkedin.com/in/chittalasailu',
           'URL:https://chittalasailu.github.io/','END:VCARD',''].join('\r\n');
+      }
+      if (new URLSearchParams(location.search).get('test')==='1') {
+        window.profileTestHooks={makeVcard,encode};
+      }
+      document.getElementById('vcard').addEventListener('click',()=>{
+        const card=makeVcard();
         const blob=new Blob([card],{type:'text/vcard;charset=utf-8'});
         const href=URL.createObjectURL(blob), a=document.createElement('a');
         a.href=href;a.download='Sailu_Chittala.vcf';a.click();
@@ -1981,8 +2039,10 @@
         });
       }
     })();
-  </script>
-  <script>
+  
+      } catch (error) { console.warn("Optional feature unavailable", error); }
+      try {
+
     // Konami sequence: a cosmetic mode with a short, optional rain animation.
     (() => {
       const sequence=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
@@ -2039,6 +2099,220 @@
       document.addEventListener('visibilitychange',()=>{if(document.hidden) stopRain();});
       reduced.addEventListener('change',()=>{if(reduced.matches) stopRain();});
     })();
+  
+      } catch (error) { console.warn("Optional feature unavailable", error); }
+      try {
+
+    // Optional PWA installation. The regular page works without a worker.
+    (() => {
+      const button=document.getElementById('install-app');
+      let prompt=null;
+      addEventListener('beforeinstallprompt',event=>{
+        event.preventDefault();prompt=event;button.hidden=false;
+      });
+      button.addEventListener('click',async()=>{
+        if (!prompt) return;
+        const current=prompt;prompt=null;button.hidden=true;
+        try {await current.prompt();await current.userChoice;} catch (_) {}
+      });
+      addEventListener('appinstalled',()=>{prompt=null;button.hidden=true;});
+      if ('serviceWorker' in navigator && (location.protocol==='https:' ||
+          (location.protocol==='http:' && ['localhost','127.0.0.1'].includes(location.hostname)))) {
+        const workers=navigator.serviceWorker;
+        const toast=document.getElementById('update-toast');
+        const reloadButton=document.getElementById('update-reload');
+        let waiting=null, requested=false, reloading=false;
+        function reloadOnce() {
+          if (reloading) return;
+          reloading=true;
+          location.reload();
+        }
+        function offer(worker) {
+          if (!worker || !workers.controller) return;
+          waiting=worker; toast.hidden=false;
+        }
+        workers.addEventListener('controllerchange',()=>{
+          if (requested) reloadOnce();
+        });
+        reloadButton.addEventListener('click',()=>{
+          if (!waiting || requested) return;
+          if (waiting.state==='activated') {reloadOnce();return;}
+          if (waiting.state==='redundant') {toast.hidden=true;waiting=null;return;}
+          requested=true;
+          reloadButton.disabled=true;
+          waiting.postMessage({type:'SKIP_WAITING'});
+        });
+        workers.register('./sw.js').then(registration=>{
+          const watched=new WeakSet();
+          function watch(worker) {
+            if (!worker || watched.has(worker)) return;
+            watched.add(worker);
+            const check=()=>{
+              if (worker.state==='installed') offer(registration.waiting || worker);
+            };
+            worker.addEventListener('statechange',check);
+            check();
+          }
+          if (registration.waiting) offer(registration.waiting);
+          watch(registration.installing);
+          registration.addEventListener('updatefound',()=>watch(registration.installing));
+        }).catch(()=>{});
+      }
+    })();
+  
+      } catch (error) { console.warn("Optional feature unavailable", error); }
+    }, {once:true});
+  </script>
+  <script>
+    // Opt-in, in-browser regression checks. No test UI is created on normal visits.
+    if (new URLSearchParams(location.search).get('test')==='1') {
+      document.addEventListener('DOMContentLoaded',()=>{
+        const $=selector=>document.querySelector(selector);
+        const root=document.documentElement, panel=document.createElement('aside');
+        panel.className='test-panel';panel.setAttribute('aria-label','Profile test results');
+        panel.innerHTML='<h2>Browser tests</h2><p class="test-summary" role="status" aria-live="polite">Running…</p><ul></ul><button class="button" type="button">Close results</button>';
+        document.body.appendChild(panel);
+        panel.querySelector('button').addEventListener('click',()=>panel.remove());
+        const results=panel.querySelector('ul'), summary=panel.querySelector('.test-summary');
+        let passed=0, failed=0;
+        const assert=(condition,message)=>{if(!condition) throw new Error(message);};
+        const wait=ms=>new Promise(r=>setTimeout(r,ms));
+        async function until(predicate) {
+          const end=Date.now()+5000;
+          while(!predicate() && Date.now()<end) await wait(30);
+          assert(predicate(),'Timed out');
+        }
+        async function test(name,fn) {
+          const li=document.createElement('li');results.appendChild(li);
+          try {await fn();passed++;li.className='test-pass';li.textContent='PASS · '+name;}
+          catch(e) {failed++;li.className='test-fail';li.textContent='FAIL · '+name+' — '+e.message;}
+          summary.textContent=passed+' passed, '+failed+' failed · '+(passed+failed)+' total';
+        }
+        const original={theme:root.dataset.theme,accent:root.dataset.accent,
+          filter:$('[data-filter][aria-pressed="true"]')?.dataset.filter || 'All',
+          tab:[...document.querySelectorAll('[role="tab"]')].findIndex(t=>t.getAttribute('aria-selected')==='true'),
+          output:[...$('#terminal-output').childNodes].map(n=>n.cloneNode(true)),
+          chat:[...$('#chat-log').childNodes].map(n=>n.cloneNode(true)),
+          x:scrollX,y:scrollY,hacker:root.classList.contains('hacker')};
+        const stored={};
+        for(const key of ['theme','accent']) {
+          try {stored[key]=localStorage.getItem(key);} catch (_) {stored[key]=undefined;}
+        }
+        function filter(name) {
+          const buttons=[...document.querySelectorAll('.filters .filter')];
+          buttons.find(b=>b.dataset.filter==='All').click();
+          if(name!=='All') buttons.find(b=>b.dataset.filter===name).click();
+        }
+        const visibleProjects=()=>[...document.querySelectorAll('.project')].filter(p=>!p.hidden).length;
+        async function run() {
+          try {
+            await test('Theme toggle',async()=>{
+              const before=root.dataset.theme;$('#theme').click();
+              await until(()=>root.dataset.theme!==before);
+            });
+            await test('Theme preference saved',()=>assert(localStorage.getItem('theme')===root.dataset.theme,'Storage differs'));
+            await test('Accent switch',()=>{
+              const next=root.dataset.accent==='violet'?'cyan':'violet';
+              $('[data-colour="'+next+'"]').click();assert(root.dataset.accent===next,'Accent did not change');
+            });
+            await test('Accent preference saved',()=>assert(localStorage.getItem('accent')===root.dataset.accent,'Storage differs'));
+            for(const [name,count] of [['All',3],['React',2],['FastAPI',2],['PySpark',1],['Databricks',1],['Scikit-learn',1]]) {
+              await test('Filter '+name+' = '+count,()=>{filter(name);assert(visibleProjects()===count,'Wrong project count');});
+            }
+            await test('Filter resets on second click',()=>{
+              filter('React');$('.filters [data-filter="React"]').click();
+              assert(visibleProjects()===3 && $('.filters [data-filter="All"]').getAttribute('aria-pressed')==='true','Reset failed');
+            });
+            await test('Palette opens and filters',()=>{
+              $('#palette-trigger').click();assert($('#palette').open,'Dialog did not open');
+              $('#palette-input').value='React';$('#palette-input').dispatchEvent(new Event('input',{bubbles:true}));
+              assert($('#palette-results').textContent.includes('Filter projects by React'),'Action missing');
+            });
+            await test('Palette closes',()=>{
+              if($('#palette').open) $('#palette').close();
+              assert(!$('#palette').open,'Dialog still open');
+            });
+            window.activatePlayTab(0);
+            for(const [command,expected] of [['help','whoami'],['whoami','Sailu Chittala'],['not-a-command','Unknown command']]) {
+              await test('Terminal '+command,()=>{
+                $('#terminal-input').value=command;$('#terminal-form').requestSubmit();
+                assert($('#terminal-output').lastElementChild.textContent.includes(expected),'Unexpected output');
+              });
+            }
+            window.activatePlayTab(1);
+            await test('Assistant answers with source',()=>{
+              $('#ask-input').value='What did she do at FOSSEE?';$('#ask-form').requestSubmit();
+              const answer=$('#chat-log .answer:last-child');
+              assert(answer && answer.querySelector('a[href^="#"]'),'Missing source');
+            });
+            await test('Assistant refuses unknown question',()=>{
+              $('#ask-input').value='zyxqv blorpt';$('#ask-form').requestSubmit();
+              assert($('#chat-log').lastElementChild.textContent.includes("I don't have that information"),'Unexpected answer');
+            });
+            await test('vCard content',()=>{
+              const card=window.profileTestHooks.makeVcard();
+              assert(['BEGIN:VCARD','FN:Sailu Chittala','EMAIL:chittalasailu02@gmail.com','END:VCARD'].every(s=>card.includes(s)),'Missing field');
+            });
+            await test('QR canvas size and drawing',()=>{
+              $('#share-open').click();const canvas=$('#share-qr');
+              assert($('#share-dialog').open && canvas.width===246 && canvas.height===246,'Wrong canvas size');
+              assert(canvas.getContext('2d').getImageData(24,24,1,1).data[0]!==0 ||
+                canvas.getContext('2d').getImageData(24,24,1,1).data[1]!==0,'Canvas not readable');
+            });
+            if($('#share-dialog').open) $('#share-dialog').close();
+            await test('Konami toggles on and off',()=>{
+              if(root.classList.contains('hacker')) window.toggleHacker();
+              const keys=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+              const send=()=>keys.forEach(key=>document.body.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true})));
+              send();assert(root.classList.contains('hacker'),'Did not unlock');
+              send();assert(!root.classList.contains('hacker'),'Did not relock');
+            });
+            async function workerState(predicate) {
+              assert('serviceWorker' in navigator && window.isSecureContext && location.protocol!=='file:',
+                'Requires HTTPS or localhost');
+              const deadline=Date.now()+30000;
+              while(Date.now()<deadline) {
+                const registration=await navigator.serviceWorker.getRegistration();
+                if(predicate(registration)) return;
+                await wait(250);
+              }
+              throw new Error('Service worker did not become ready');
+            }
+            await test('Service worker registered',async()=>{
+              await workerState(registration=>!!registration);
+            });
+            await test('Page controlled by service worker',async()=>{
+              await workerState(()=>!!navigator.serviceWorker.controller);
+            });
+            await test('No horizontal page overflow',()=>{
+              assert(document.documentElement.scrollWidth<=document.documentElement.clientWidth,'Page exceeds viewport');
+            });
+          } catch(e) {
+            failed++;const li=document.createElement('li');li.className='test-fail';li.textContent='FAIL · Harness — '+e.message;results.appendChild(li);
+          } finally {
+            for(const id of ['palette','share-dialog','shortcuts-dialog']) if(document.getElementById(id).open) document.getElementById(id).close();
+            if(root.dataset.theme!==original.theme) {
+              $('#theme').click();
+              try {await until(()=>root.dataset.theme===original.theme);} catch (_) {}
+            }
+            if(root.dataset.accent!==original.accent) $('[data-colour="'+original.accent+'"]').click();
+            for(const key of ['theme','accent']) {
+              try {if(stored[key]===null) localStorage.removeItem(key); else if(stored[key]!==undefined) localStorage.setItem(key,stored[key]);} catch (_) {}
+            }
+            if(root.classList.contains('hacker')!==original.hacker) window.toggleHacker();
+            filter(original.filter);
+            $('#terminal-output').replaceChildren(...original.output);
+            $('#chat-log').replaceChildren(...original.chat);
+            $('#terminal-input').value='';$('#ask-input').value='';
+            window.activatePlayTab(Math.max(0,original.tab));
+            $('#toast').hidden=true;
+            window.scrollTo(original.x,original.y);
+            summary.textContent=passed+' passed, '+failed+' failed · '+(passed+failed)+' total. Settings restored.';
+          }
+        }
+        setTimeout(run,100);
+      },{once:true});
+    }
   </script>
 </body>
 </html>
