@@ -23,6 +23,13 @@ No installation, build step or JavaScript libraries are required. Internet acces
 
 ## Manual testing
 
+Live browser verification after the design scale-up confirmed:
+
+- At 924px, the name is 54.8px with 118% stretch, the role is 23.7px with 110% stretch, and the bio is 18px.
+- Buttons use 15px Archivo and are 44px tall.
+- At 320px, the name is 42px, the top bar stays on one line and there is no horizontal overflow.
+- Theme switching and persistence work, the React filter shows two projects, resetting shows three, and the footer year displays correctly.
+
 The owner tested the final version in Chrome and confirmed:
 
 - No horizontal overflow at 320px
@@ -31,6 +38,10 @@ The owner tested the final version in Chrome and confirmed:
 - Theme switching and Copy Email work
 - Keyboard interactions work
 - Light and dark layouts display correctly and the photo loads
+
+## Design update
+
+Scaled the typography and layout to match the portfolio, with a wider Archivo name heading, a refined role line, larger bio and buttons, and a 1200px content container. The hero and portrait scale responsively, with larger section headings and cards.
 
 ## Bugs found and fixed
 
@@ -46,4 +57,4 @@ The owner tested the final version in Chrome and confirmed:
 - **Portfolio colours:** CSS custom properties define the supplied black, white and pink palettes. Shared tokens keep surfaces, text, borders and controls consistent across themes.
 - **Canvas background:** A fixed canvas draws drifting particles, connecting lines and rotating cubes. It uses fewer particles and cubes on mobile, caps pixel density and pauses when the tab is hidden.
 - **Reduced motion:** The canvas renders a static frame, CSS animations are disabled and filtering avoids automatic scrolling when the user requests reduced motion.
-- **Typography:** Archivo is used for the main content and IBM Plex Mono for labels, buttons and tags, with local fallback fonts.
+- **Typography:** Archivo is used for the main content and buttons, and IBM Plex Mono for the eyebrow line, skill chips and tech tags, with local fallback fonts.
