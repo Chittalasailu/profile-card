@@ -62,6 +62,12 @@ test('@ai semantic model answers a paraphrased question', async ({ page, browser
   await page.locator('#ask-input').fill('What is her CGPA?');
   await page.locator('#ask-input').press('Enter');
   await expect(page.locator('#chat-log .answer').last()).toContainText('7.94/10', {timeout:30000});
+  await page.locator('#ask-input').fill('how does she prevent data leakage in the churn model?');
+  await page.locator('#ask-input').press('Enter');
+  await expect(page.locator('#chat-log .answer').last()).toContainText('cutoff', {timeout:30000});
+  await expect(page.locator('#chat-log .answer').last().getByRole('link', {
+    name:'AI-Powered Data Analytics Platform'
+  })).toBeVisible();
   for (const question of ['What is her favourite food?', 'Is she good at cooking?',
     'Does she know Kubernetes?']) {
     const count = await page.locator('#chat-log .answer').count();
